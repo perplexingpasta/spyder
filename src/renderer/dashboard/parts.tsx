@@ -205,9 +205,9 @@ export function Card({
 }
 
 /** One bordered strip of stat cells divided by hairlines (Today, Week, Month). */
-export function StatStrip({ cols, children }: { cols: 4 | 5; children: ReactNode }) {
+export function StatStrip({ cols, children }: { cols: 3 | 4 | 5; children: ReactNode }) {
   return (
-    <section className={clsx('grid gap-3', cols === 4 ? 'grid-cols-4' : 'grid-cols-5')}>
+    <section className={clsx('grid gap-3', cols === 3 ? 'grid-cols-3' : cols === 4 ? 'grid-cols-4' : 'grid-cols-5')}>
       {children}
     </section>
   );

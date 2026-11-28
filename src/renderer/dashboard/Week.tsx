@@ -43,18 +43,18 @@ export const STACK_LABEL: Record<keyof DayStacks, string> = {
 export function RangeStats({ vm }: { vm: RangeVM }) {
   const t = rangeTexts(vm.days);
   return (
-    <StatStrip cols={5}>
+    <StatStrip cols={vm.efficiency ? 5 : 4}>
       <StatCell label="Productive" id="range-productive" icon={statIcon('target', 'icon-range-productive')} value={t.productive} sub={t.productiveSub} />
       <StatCell label="Work" id="range-work" icon={statIcon('briefcase', 'icon-range-work')} value={t.work} sub={t.workSub} />
       <StatCell label="Avg day score" id="range-score" icon={statIcon('star', 'icon-range-score')} value={t.score} sub="scheduled days" />
-      <StatCell label="Efficiency" id="range-efficiency" icon={statIcon('gauge', 'icon-range-efficiency')} value={t.efficiency} sub={t.efficiencySub} />
+      {vm.efficiency && <StatCell label="Efficiency" id="range-efficiency" icon={statIcon('gauge', 'icon-range-efficiency')} value={t.efficiency} sub={t.efficiencySub} />}
       <StatCell label="Goals hit" id="range-goals" icon={statIcon('check', 'icon-range-goals')} value={t.goals} sub={`streak ${vm.streak} ${vm.streak === 1 ? 'day' : 'days'}`} />
     </StatStrip>
   );
 }
 
-/** P80: the efficiency chart only once some block in the range is rated. */
-export const anyRated = (vm: RangeVM) => vm.days.some((d) => d.ratedSec > 0);
+/** P80: the efficiency chart only once some block in the range is rated; P108: never while efficiency is off. */
+export const anyRated = (vm: RangeVM) => vm.efficiency && vm.days.some((d) => d.ratedSec > 0);
 
 export function Week({ date, onDate }: { date: string; onDate: (d: string) => void }) {
   const w = weekDates(date);

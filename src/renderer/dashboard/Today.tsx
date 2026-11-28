@@ -95,14 +95,14 @@ function StatRow({ vm, t }: { vm: DayVM; t: ReturnType<typeof statTexts> }) {
   const s = vm.summary;
   const frac = s.goalSec > 0 ? Math.min(1, s.productiveSec / s.goalSec) : 0;
   return (
-    <StatStrip cols={4}>
+    <StatStrip cols={vm.efficiency ? 4 : 3}>
       <StatCell label="Productive" id="stat-productive" icon={statIcon('target', 'icon-productive')} value={t.productive} sub={t.productiveSub} tone={s.goalMet ? 'green' : undefined}>
         <div className="mt-2.5 h-1.5 overflow-hidden rounded-pill bg-text/10">
           <div className={clsx('h-full rounded-pill', s.goalMet ? 'bg-green' : 'bg-productive')} style={{ width: `${frac * 100}%` }} />
         </div>
       </StatCell>
       <StatCell label="Work" id="stat-work" icon={statIcon('briefcase', 'icon-work')} value={t.work} sub={t.workSub} />
-      <StatCell label="Efficiency" id="stat-efficiency" icon={statIcon('gauge', 'icon-efficiency')} value={t.efficiency} sub={t.efficiencySub} />
+      {vm.efficiency && <StatCell label="Efficiency" id="stat-efficiency" icon={statIcon('gauge', 'icon-efficiency')} value={t.efficiency} sub={t.efficiencySub} />}
       {/* The flame is lit (orange) while the streak is alive. */}
       <StatCell label="Streak" id="stat-streak" icon={statIcon('flame', 'icon-streak', vm.streak > 0 ? 'text-orange' : undefined)} value={t.streak} sub="goal met in a row" />
     </StatStrip>
@@ -237,7 +237,7 @@ function BlockLog({ vm, reload, picked, onPick }: { vm: DayVM; reload: () => Pro
               value={null}
               onChange={(t) => void window.spyder.tagBlocks(chosen.map((x) => x.id), t).then(after)}
             />
-            {chosen.every((x) => x.tag === 'work') && (
+            {vm.efficiency && chosen.every((x) => x.tag === 'work') && (
               <EfficiencySelect
                 testId="rate-selected"
                 label="Rate the selected blocks"
@@ -303,7 +303,7 @@ function BlockLog({ vm, reload, picked, onPick }: { vm: DayVM; reload: () => Pro
                 />
               );
             }
-            if (e.type !== 'session') return <QuietRow key={`${e.type}${e.startMs}`} e={e} onFill={() => setEditing(`untracked:${e.startMs}`)} />;
+            if (e.type !== 'session') return <QuietRow key={`${e.type}${e.startMs}`} e={e} eff={vm.efficiency} onFill={() => setEditing(`untracked:${e.startMs}`)} />;
             const ids = idsOf(e.id);
             if (ids[0] !== e.id) return null; // inside a collapsed run: its first row stands for it
             const collapsed = ids.length > 1;
@@ -335,6 +335,7 @@ function BlockLog({ vm, reload, picked, onPick }: { vm: DayVM; reload: () => Pro
               <BlockRow
                 key={e.id}
                 x={x}
+                eff={vm.efficiency}
                 joinedPrev={!collapsed && joinedWithPrev.has(e.id)}
                 joinedNext={joinedNext}
                 group={groupOf.get(e.id) ?? null}
@@ -415,6 +416,7 @@ function runEfficiency(run: SessionLine[]): number | null {
 
 function BlockRow({
   x,
+  eff,
   joinedPrev,
   joinedNext,
   group,
@@ -429,6 +431,8 @@ function BlockRow({
   onRate,
 }: {
   x: SessionLine;
+  /** P108: the efficiency column is shown. */
+  eff: boolean;
   joinedPrev: boolean;
   joinedNext: boolean;
   group: { count: number; sec: number; open: boolean; onToggle: () => void } | null;
@@ -521,7 +525,7 @@ function BlockRow({
       <span data-testid="block-dur" className="w-[64px] shrink-0 text-right tabular">
         {dur(x.daySec)}
       </span>
-      {x.tag === 'work' ? (
+      {!eff ? null : x.tag === 'work' ? (
         <EfficiencySelect testId="block-efficiency" label={`Efficiency of ${text}`} value={x.efficiency} disabled={x.running} onChange={onRate} />
       ) : (
         <span className="w-[64px] shrink-0" />
@@ -609,7 +613,7 @@ function EditRow({
 }
 
 /** Away and untracked spans: quiet lines in the log. An untracked one can be accounted for (P95). */
-function QuietRow({ e, onFill }: { e: Exclude<LogEntry, { type: 'session' }>; onFill: () => void }) {
+function QuietRow({ e, eff, onFill }: { e: Exclude<LogEntry, { type: 'session' }>; eff: boolean; onFill: () => void }) {
   return (
     <li data-testid={e.type === 'away' ? 'log-away' : 'log-untracked'} className={clsx(rowCls, 'bg-surface-2/20 text-muted')}>
       <span className="w-4 shrink-0" />
@@ -617,7 +621,7 @@ function QuietRow({ e, onFill }: { e: Exclude<LogEntry, { type: 'session' }>; on
       <span className="h-4 w-[3px] shrink-0 rounded-pill bg-faint/60" />
       <span className="min-w-0 flex-1 truncate text-faint">{e.type === 'away' ? 'Away' : 'Untracked'}</span>
       <span className="w-[64px] shrink-0 text-right tabular">{dur(e.sec)}</span>
-      <span className="w-[64px] shrink-0" />
+      {eff && <span className="w-[64px] shrink-0" />}
       <span className="flex w-[88px] shrink-0 justify-end opacity-0 group-hover:opacity-100 focus-within:opacity-100">
         {e.type === 'untracked' && (
           <IconBtn label="Account for this time" testId="untracked-fill" onClick={onFill}>

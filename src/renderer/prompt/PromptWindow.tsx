@@ -144,7 +144,7 @@ function AccountCard({ p }: { p: AccountVM }) {
       {!many || mode === 'all' ? (
         <>
           <AnswerInput value={text} onChange={setText} onEnter={() => all(text, 'work')} autoFocus />
-          <EfficiencyPicker label="Efficiency" value={efficiency} onChange={setEfficiency} testId="account-efficiency" />
+          {p.efficiency && <EfficiencyPicker label="Efficiency" value={efficiency} onChange={setEfficiency} testId="account-efficiency" />}
           <div className="flex flex-wrap items-center gap-2">
             <Btn pill variant="primary" data-testid="account-save" onClick={() => all(text, 'work')}>
               Save
@@ -172,7 +172,7 @@ function AccountCard({ p }: { p: AccountVM }) {
                 <BlockLine
                   b={b}
                   right={
-                    row(b.id).as === 'work' && (
+                    p.efficiency && row(b.id).as === 'work' && (
                       <EfficiencyPicker value={row(b.id).efficiency} onChange={(e) => setRow(b.id, { efficiency: e })} testId="account-row-efficiency" />
                     )
                   }

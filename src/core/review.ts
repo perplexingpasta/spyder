@@ -7,6 +7,8 @@ export interface DayVM {
   nowMs: number;
   summary: DaySummary;
   streak: number;
+  /** P108: the efficiency setting is on. */
+  efficiency: boolean;
 }
 
 export interface ReviewItem {
@@ -36,6 +38,8 @@ export interface ReviewVM {
   kpis: Kpi[];
   kpiValues: Record<string, number>;
   leftoverCount: number;
+  /** P108: the efficiency setting is on. */
+  efficiency: boolean;
 }
 
 /** Unlabelled finished sessions plus away periods still waiting for a classification. */

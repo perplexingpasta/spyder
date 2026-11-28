@@ -62,6 +62,7 @@ export function buildSheets(db: Db, from: string, to: string, nowMs: number, set
   const d0 = dayStartFromKey(from);
   const d1 = addDays(dayStartFromKey(to), 1);
   const today = dateKey(nowMs);
+  const eff = settings.efficiency;
 
   // ---- Sessions ------------------------------------------------------------------
   const sessions = db.all<{
@@ -98,7 +99,7 @@ export function buildSheets(db: Db, from: string, to: string, nowMs: number, set
       ...durCols('Actual'),
       col('Overtime min', 'min', 13),
       col('End reason', 'text', 16),
-      col('Efficiency %', 'int', 12), // P75, work blocks only
+      ...(eff ? [col('Efficiency %', 'int', 12)] : []), // P75, work blocks only; P108: none while efficiency is off
     ],
     rows: sessions.map((s) => {
       const actual = Math.round((s.actual_ms ?? 0) / 1000);
@@ -113,7 +114,7 @@ export function buildSheets(db: Db, from: string, to: string, nowMs: number, set
         ...dur(actual),
         s.planned_sec === null ? 0 : minutes(Math.max(0, actual - s.planned_sec)),
         s.end_reason,
-        s.kind === 'break' ? null : s.efficiency,
+        ...(eff ? [s.kind === 'break' ? null : s.efficiency] : []),
       ];
     }),
   };
@@ -191,8 +192,7 @@ export function buildSheets(db: Db, from: string, to: string, nowMs: number, set
       ...durCols('Break'),
       ...durCols('Distracting'),
       col('Score %', 'int', 9),
-      col('Efficiency %', 'int', 12), // P75
-      ...durCols('Effective'),
+      ...(eff ? [col('Efficiency %', 'int', 12), ...durCols('Effective')] : []), // P75, P108
       col('Goal met', 'text', 9),
       col('Streak', 'int', 8),
     ],
@@ -206,8 +206,7 @@ export function buildSheets(db: Db, from: string, to: string, nowMs: number, set
         ...dur(s.breakSec),
         ...dur(s.distractingSec),
         s.score === null ? null : Math.round(s.score * 100),
-        s.efficiency === null ? null : Math.round(s.efficiency * 100),
-        ...dur(s.effectiveSec),
+        ...(eff ? [s.efficiency === null ? null : Math.round(s.efficiency * 100), ...dur(s.effectiveSec)] : []),
         s.goalMet ? 'Yes' : 'No',
         streakOn(key),
       ];

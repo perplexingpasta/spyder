@@ -166,4 +166,6 @@ export interface RangeVM {
   streak: number;
   kpis: { id: string; name: string; unit: string | null }[];
   kpiValues: KpiPoint[];
+  /** P108: the efficiency setting is on. */
+  efficiency: boolean;
 }

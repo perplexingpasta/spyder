@@ -97,7 +97,7 @@ export function currentStreak(db: Db, nowMs: number, settings: Settings): number
 export function dayVM(db: Db, date: string | undefined, nowMs: number, settings: Settings): DayVM {
   const today = dateKey(nowMs);
   const d = date ?? today;
-  return { date: d, today, nowMs, summary: summaryFor(db, d, nowMs, settings), streak: currentStreak(db, nowMs, settings) };
+  return { date: d, today, nowMs, summary: summaryFor(db, d, nowMs, settings), streak: currentStreak(db, nowMs, settings), efficiency: settings.efficiency };
 }
 
 /** Week / Month pages: one DayLite per date in [from, to] (inclusive). */
@@ -117,6 +117,7 @@ export function rangeVM(db: Db, from: string, to: string, nowMs: number, setting
     kpiValues: db
       .all<{ date: string; kpi_id: string; value: number }>('SELECT date, kpi_id, value FROM kpi_values WHERE date >= ? AND date <= ? ORDER BY date', from, to)
       .map((r) => ({ date: r.date, kpiId: r.kpi_id, value: r.value })),
+    efficiency: settings.efficiency,
   };
 }
 
@@ -156,6 +157,7 @@ export function reviewVM(db: Db, date: string | undefined, nowMs: number, settin
       db.all<{ kpi_id: string; value: number }>('SELECT kpi_id, value FROM kpi_values WHERE date = ?', d).map((r) => [r.kpi_id, r.value]),
     ),
     leftoverCount: leftovers(summary),
+    efficiency: settings.efficiency,
   };
 }
 

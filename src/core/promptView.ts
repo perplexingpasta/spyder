@@ -38,6 +38,8 @@ export interface AccountVM {
   askTitle: string;
   /** P99: the last day's improvements, until the first block of today is answered. */
   improves: ImprovesVM | null;
+  /** P108: ask for each work block's efficiency (P75). */
+  efficiency: boolean;
 }
 
 /** P99: what the user said they'd improve, on the last day with blocks. */
@@ -92,6 +94,7 @@ export function accountView(
   canContinue: boolean,
   asks: AskRow[] = [],
   improves: ImprovesVM | null = null,
+  efficiency = true,
 ): AccountVM {
   const one = blocks.length === 1;
   return {
@@ -104,6 +107,7 @@ export function accountView(
     asks: asks.slice(0, PROMPT_ASKS),
     askTitle: asks.length === 1 ? 'How does this count?' : 'How do these count?',
     improves,
+    efficiency,
   };
 }
 

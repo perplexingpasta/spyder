@@ -4,6 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
 import { Db } from '../../src/main/db/db';
+import { buildSheets } from '../../src/main/export';
 import { dayVM, rangeVM } from '../../src/main/report';
 import { loadSettings } from '../../src/main/settings';
 import { weekDates } from '../../src/core/trends';
@@ -144,4 +145,79 @@ test('rate in the prompt, change on Today with Undo, merge keeps the mean, total
   await shot(d, 'week-efficiency');
   await d.evaluate(() => window.spyder.openDashboard('month'));
   await expect(d.getByTestId('trend-efficiency')).toBeVisible();
+});
+
+test('Settings: efficiency off hides it everywhere and keeps the ratings; on brings it back (P108)', async () => {
+  const dir = freshDataDir();
+  s = await launch({ dataDir: dir });
+  const p = s.prompt;
+  const d = s.dashboard;
+  const eff = (name: string) => s!.db().prepare('SELECT efficiency AS e FROM sessions WHERE name = ? AND deleted_ms IS NULL').all(name).map((r) => (r as { e: number | null }).e);
+
+  // One block rated 75% while it's on.
+  await p.getByTestId('reminder-start').click();
+  await s.debug.advance(900);
+  await p.getByLabel('Answer').fill('Deck');
+  await p.getByTestId('account-efficiency').locator('[data-value="75"]').click();
+  await p.getByTestId('account-save').click();
+  await expect(p.getByTestId('prompt-account')).toBeHidden();
+
+  // Turn it off in Settings: on by default, with its explanation.
+  await d.evaluate(() => (location.hash = '#/dashboard/settings'));
+  const toggle = d.getByTestId('set-efficiency');
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(d.getByText('Your past ratings are kept')).toBeVisible();
+  await d.waitForTimeout(300); // let the switch finish sliding
+  await d.screenshot(); // the hidden test window paints late: this one makes it catch up
+  await shot(d, 'settings-efficiency-off');
+
+  // The prompt doesn't ask for it.
+  await s.debug.advance(900);
+  await expect(p.getByTestId('prompt-account')).toBeVisible();
+  await expect(p.getByTestId('account-efficiency')).toHaveCount(0);
+  await p.getByLabel('Answer').fill('Emails');
+  await p.getByTestId('account-save').click();
+  await expect(p.getByTestId('prompt-account')).toBeHidden();
+
+  // Today, Review, Week and Month show none of it.
+  await d.evaluate(() => window.spyder.openDashboard('today'));
+  await d.getByTestId('block-log').waitFor();
+  await openRuns(d);
+  await expect(d.getByTestId('stat-productive')).toBeVisible();
+  await expect(d.getByTestId('stat-efficiency')).toHaveCount(0);
+  await expect(d.getByTestId('block-efficiency')).toHaveCount(0);
+  await d.getByTestId('block-check').first().click({ force: true });
+  await expect(d.getByTestId('selection-bar')).toBeVisible();
+  await expect(d.getByTestId('rate-selected')).toHaveCount(0);
+  await d.mouse.move(0, 0);
+  await d.waitForTimeout(400); // let the page fade in
+  await shot(d, 'today-efficiency-off');
+  await d.evaluate(() => window.spyder.openDashboard('review'));
+  await expect(d.getByTestId('review-productive')).toBeVisible();
+  await expect(d.getByTestId('review-efficiency')).toHaveCount(0);
+  await d.evaluate(() => window.spyder.openDashboard('week'));
+  await expect(d.getByTestId('range-productive')).toBeVisible();
+  await expect(d.getByTestId('range-efficiency')).toHaveCount(0);
+  await expect(d.getByTestId('trend-efficiency')).toHaveCount(0);
+  await d.evaluate(() => window.spyder.openDashboard('month'));
+  await expect(d.getByTestId('trend-productive')).toBeVisible();
+  await expect(d.getByTestId('trend-efficiency')).toHaveCount(0);
+
+  // Exports leave the columns out; the rating is still stored.
+  const nowMs = (await s.debug.state()).now as number;
+  const headers = (on: boolean) =>
+    withDb(dir, (db) => buildSheets(db, DATE, DATE, nowMs, { ...loadSettings(db), efficiency: on })).flatMap((sh) => sh.columns.map((c) => c.header));
+  expect(withDb(dir, (db) => loadSettings(db).efficiency)).toBe(false);
+  expect(headers(false).filter((h) => /Efficiency|Effective/.test(h))).toEqual([]);
+  expect(headers(true).filter((h) => /Efficiency|Effective/.test(h)).length).toBeGreaterThan(0);
+  expect(eff('Deck')).toEqual([75]);
+
+  // On again: the old rating is back on Today.
+  await d.evaluate(() => (location.hash = '#/dashboard/settings'));
+  await d.getByTestId('set-efficiency').click();
+  await d.evaluate(() => window.spyder.openDashboard('today'));
+  await d.getByTestId('block-log').waitFor();
+  await expect(d.getByTestId('stat-efficiency')).toHaveText('75%');
 });

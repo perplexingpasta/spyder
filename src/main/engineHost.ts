@@ -312,7 +312,7 @@ export class EngineHost {
   promptState(): PromptVM | null {
     const pending = this.pendingBlocks();
     const canContinue = !this.state.loop && !!this.state.cut && dateKey(this.state.cut.atMs) === dateKey(this.app.clock.now());
-    if (pending.length) return accountView(pending, repo.lastAnswer(this.app.db), canContinue, this.asks, this.improves);
+    if (pending.length) return accountView(pending, repo.lastAnswer(this.app.db), canContinue, this.asks, this.improves, this.app.settings.efficiency);
     // P98: after today's blocks are accounted for, the day that ended.
     const r = this.app.settings.askReflection ? this.reflect : null;
     if (r) return reflectView(r.date, dateKey(this.app.clock.now()), r.wins, r.improves);

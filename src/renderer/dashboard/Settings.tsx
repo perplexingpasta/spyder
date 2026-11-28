@@ -136,6 +136,14 @@ export function Settings() {
               <Field label="How I'll improve gadget" hint="on your desktop, never over your apps">
                 <Toggle testId="set-gadget" label="How I'll improve gadget" on={s.gadget} onChange={(v) => void set({ gadget: v })} />
               </Field>
+              {/* P108: one switch for all of efficiency (P75). */}
+              <Field
+                label="Efficiency"
+                wrap
+                hint="Rate how well each work block went (25 to 100%). When on, the prompt asks for it, Today, Review, Week and Month show it, and exports include it. Turn it off to hide all of that. Your past ratings are kept and come back if you turn it on again."
+              >
+                <Toggle testId="set-efficiency" label="Efficiency" on={s.efficiency} onChange={(v) => void set({ efficiency: v })} />
+              </Field>
             </Card>
             <Card title="Look">
               <Field label="Theme">
@@ -286,13 +294,14 @@ export function Settings() {
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/** `wrap` lets a longer hint run over a few lines instead of being cut off. */
+function Field({ label, hint, wrap, children }: { label: string; hint?: string; wrap?: boolean; children: ReactNode }) {
   return (
     <div className="flex min-h-11 items-center gap-3 border-b border-border py-1.5 last:border-0">
       <div className="min-w-0 flex-1">
         <div className="text-[13px]">{label}</div>
         {hint && (
-          <div className="truncate text-[11px] text-faint" title={hint}>
+          <div className={clsx('text-[11px] text-faint', wrap ? 'mt-0.5 leading-snug' : 'truncate')} title={wrap ? undefined : hint}>
             {hint}
           </div>
         )}

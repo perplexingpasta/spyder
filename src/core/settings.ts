@@ -47,6 +47,8 @@ export interface Settings {
   gadgetHidden: boolean;
   /** P107: where the gadget was last, and its size; null = the default place. */
   gadgetBounds: { x: number; y: number; width: number; height: number } | null;
+  /** P108: efficiency (P75) is on: the prompt asks for it and the dashboard and exports show it. */
+  efficiency: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -79,6 +81,7 @@ export const DEFAULT_SETTINGS: Settings = {
   gadget: true,
   gadgetHidden: false,
   gadgetBounds: null,
+  efficiency: true,
 };
 
 export interface ScheduleRow {

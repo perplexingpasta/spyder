@@ -7,6 +7,20 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-11-28: Efficiency can be turned off (P108)
+
+**What**
+- Settings → Goal has a new **Efficiency** toggle (on by default) with a short explanation under it.
+- Off hides every part of efficiency: the prompt's picker, Today's Efficiency stat, the block log's efficiency column and `Rate…`, Review's Efficiency, Week and Month's Efficiency stat and chart, and the export's `Efficiency %` and `Effective` columns.
+- Ratings already saved are kept and come back when it's turned on again.
+
+**Why**
+The user wants efficiency to be optional.
+
+**If you pull this**
+- New settings key `efficiency` (true). `DayVM`, `RangeVM`, `ReviewVM` and the prompt's `AccountVM` carry an `efficiency` flag; `accountView()` takes it as a new last argument (default true).
+- `StatStrip` accepts `cols={3}`.
+
 ## 2026-11-28: The "How I'll improve" gadget on the desktop (P107)
 
 **What**

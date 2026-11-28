@@ -149,7 +149,7 @@ Productive time as a percentage of scheduled work hours.
 _Avoid_: focus score, productivity score
 
 **Efficiency**:
-The user's own rating of how well a work block went: 25, 50, 75 or 100 %, or not rated. For a day or range, rated work time weighted by its rating as a percentage of rated work time. Unrelated to productive time.
+The user's own rating of how well a work block went: 25, 50, 75 or 100 %, or not rated. For a day or range, rated work time weighted by its rating as a percentage of rated work time. Unrelated to productive time. Can be turned off in Settings (P108).
 _Avoid_: focus, quality score
 
 **Effective time**:
