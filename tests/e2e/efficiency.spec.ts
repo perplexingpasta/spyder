@@ -201,6 +201,12 @@ test('Settings: efficiency off hides it everywhere and keeps the ratings; on bri
   await expect(d.getByTestId('range-productive')).toBeVisible();
   await expect(d.getByTestId('range-efficiency')).toHaveCount(0);
   await expect(d.getByTestId('trend-efficiency')).toHaveCount(0);
+  // P109: Week shows productive time by day in its place.
+  await expect(d.getByTestId('trend-productive')).toBeVisible();
+  await d.mouse.move(0, 0);
+  await d.waitForTimeout(400); // let the page fade in
+  await d.screenshot(); // the hidden test window paints late: this one makes it catch up
+  await shot(d, 'week-efficiency-off');
   await d.evaluate(() => window.spyder.openDashboard('month'));
   await expect(d.getByTestId('trend-productive')).toBeVisible();
   await expect(d.getByTestId('trend-efficiency')).toHaveCount(0);
@@ -220,4 +226,7 @@ test('Settings: efficiency off hides it everywhere and keeps the ratings; on bri
   await d.evaluate(() => window.spyder.openDashboard('today'));
   await d.getByTestId('block-log').waitFor();
   await expect(d.getByTestId('stat-efficiency')).toHaveText('75%');
+  await d.evaluate(() => window.spyder.openDashboard('week'));
+  await expect(d.getByTestId('trend-efficiency')).toBeVisible();
+  await expect(d.getByTestId('trend-productive')).toHaveCount(0);
 });

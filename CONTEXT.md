@@ -188,6 +188,18 @@ _Avoid_: reflection (only the table name), journal
 A user-defined daily number (e.g. "Calls made") recorded in the review and charted over time.
 _Avoid_: metric, stat
 
+**Workout**:
+The review's fixed card for two body numbers, bodyweight and distance ran, recorded once per day and charted over time. It is not a KPI, and it's separate from Gym blocks: it records what the user's body did, not how their time was spent.
+_Avoid_: fitness, exercise, gym (Gym is a break tag)
+
+**Bodyweight**:
+The user's weight for a day, in kg, recorded under Workout.
+_Avoid_: weight, mass
+
+**Distance ran**:
+The day's total running distance in km, recorded under Workout. Several runs in one day are added up into one number.
+_Avoid_: distance, km, mileage
+
 ### Interface
 
 **Widget**:

@@ -21,7 +21,7 @@ import {
   type RangeVM,
 } from '../../core/trends';
 import { AppsList } from './Today';
-import { EfficiencyTrend } from './charts';
+import { EfficiencyTrend, Trend } from './charts';
 import { CAT_COLOR, Card, StatCell, statIcon, StatStrip, TopBar, useLoader } from './parts';
 import { dur, pct, rangeTexts } from './stats';
 
@@ -78,6 +78,19 @@ export function Week({ date, onDate }: { date: string; onDate: (d: string) => vo
         {anyRated(vm) && (
           <Card title="Efficiency" className="mt-4" right="by day">
             <EfficiencyTrend days={vm.days} />
+          </Card>
+        )}
+        {/* P109: with efficiency off, the full-width card shows productive time by day instead (as on Month). */}
+        {!vm.efficiency && (
+          <Card title="Productive time" className="mt-4" right="by day">
+            <Trend
+              days={vm.days}
+              value={(d) => d.productiveSec / 3600}
+              fmt={(v) => dur(v * 3600)}
+              unit="h"
+              color="var(--color-productive)"
+              testId="trend-productive"
+            />
           </Card>
         )}
       </div>

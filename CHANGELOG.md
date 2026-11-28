@@ -7,6 +7,17 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-11-28: Week shows productive time when efficiency is off (P109)
+
+**What**
+- With efficiency off in Settings, Week shows a **Productive time · by day** chart where the efficiency chart was, the same line as Month's.
+
+**Why**
+With efficiency off, Week had no by-day chart left; the user wants productive time there.
+
+**If you pull this**
+- nothing special
+
 ## 2026-11-28: Efficiency can be turned off (P108)
 
 **What**
