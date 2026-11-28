@@ -6,6 +6,7 @@ import { cleanSettings, type ScheduleRow } from '../core/settings';
 import type { DayOverride } from '../core/schedule';
 import type { TitlePattern } from '../core/titlePatterns';
 import { isEfficiency, TAGS, type Efficiency, type EngineError, type Tag } from '../core/types';
+import type { WorkoutField } from '../core/workout';
 import type { BlockAnswer } from '../preload/api';
 import { appIcons } from './appIcons';
 import { applyAutostart } from './autostart';
@@ -175,6 +176,7 @@ export function registerIpc(ctx: AppCtx, host: EngineHost, hooks: IpcHooks): voi
   h('listKpis', () => report.listKpis(ctx.db));
   h('saveKpi', (k: Parameters<typeof report.saveKpi>[1]) => report.saveKpi(ctx.db, k));
   h('setKpiValue', (date: string, kpiId: string, value: number | null) => report.setKpiValue(ctx.db, date, kpiId, value));
+  h('setWorkout', (date: string, field: WorkoutField, value: number | null) => report.setWorkout(ctx.db, date, field, value)); // P110
 
   // The How I'll improve gadget (P107)
   const isDate = (d: unknown): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);

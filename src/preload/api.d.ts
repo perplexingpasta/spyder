@@ -11,6 +11,7 @@ import type { ScheduleRow } from '../core/settings';
 import type { PatternMatch } from '../core/defaults';
 import type { RangeVM } from '../core/trends';
 import type { GadgetRow, ImportDay, LabelColor } from '../core/gadget';
+import type { WorkoutField } from '../core/workout';
 
 export type { AppRow, AskRow, DayVM, GadgetRow, ImportDay, Kpi, LabelColor, RangeVM, ReviewItem, ReviewVM, ScheduleRow };
 
@@ -169,6 +170,8 @@ export interface SpyderApi {
   listKpis(): Promise<Kpi[]>;
   saveKpi(k: { id?: string; name: string; unit?: string | null; archived?: boolean }): Promise<Kpi>;
   setKpiValue(date: string, kpiId: string, value: number | null): Promise<void>;
+  /** P110: saves one Workout field; returns what was stored (rounded, or null = cleared). */
+  setWorkout(date: string, field: WorkoutField, value: number | null): Promise<number | null>;
 
   /** P107: the How I'll improve gadget. */
   getGadget(): Promise<GadgetPayload>;

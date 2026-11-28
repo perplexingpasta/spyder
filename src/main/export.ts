@@ -18,7 +18,7 @@ import { summaryFor } from './report';
  * `date` cells hold a `YYYY-MM-DD` key; `time`, `time_s` and `datetime` cells hold local epoch ms.
  * Everything else is written as is.
  */
-type ColType = 'date' | 'time' | 'time_s' | 'datetime' | 'min' | 'int' | 'text';
+type ColType = 'date' | 'time' | 'time_s' | 'datetime' | 'min' | 'int' | 'dec2' | 'text';
 type Cell = string | number | null;
 
 export interface Column {
@@ -41,6 +41,7 @@ export const SHEET_NAMES = [
   'Away',
   'Reviews',
   'KPIs',
+  'Workout',
 ] as const;
 
 /** Minutes with one decimal, so sums in a spreadsheet stay close to the app's numbers. */
@@ -49,7 +50,7 @@ export const minutes = (sec: number) => Math.round(sec / 6) / 10;
 const col = (header: string, type: ColType, width?: number): Column => ({
   header,
   type,
-  width: width ?? { date: 12, time: 8, time_s: 10, datetime: 17, min: 10, int: 8, text: 14 }[type],
+  width: width ?? { date: 12, time: 8, time_s: 10, datetime: 17, min: 10, int: 8, dec2: 10, text: 14 }[type],
 });
 /** A duration as two columns: minutes (number) and h:mm (text). */
 const durCols = (label: string) => [
@@ -331,7 +332,20 @@ export function buildSheets(db: Db, from: string, to: string, nowMs: number, set
     ]),
   };
 
-  return [sessionSheet, activitySheet, appSheet, dailySheet, awaySheet, reviewSheet, kpiSheet];
+  // ---- Workout (P110) ----------------------------------------------------------------
+  const workoutSheet: Sheet = {
+    name: 'Workout',
+    columns: [col('Date', 'date'), col('Bodyweight (kg)', 'dec2', 16), col('Distance ran (km)', 'dec2', 18)],
+    rows: db
+      .all<{ date: string; bodyweight: number | null; distance: number | null }>(
+        'SELECT date, bodyweight, distance FROM workout WHERE date >= ? AND date <= ? ORDER BY date',
+        from,
+        to,
+      )
+      .map((w) => [w.date, w.bodyweight, w.distance]),
+  };
+
+  return [sessionSheet, activitySheet, appSheet, dailySheet, awaySheet, reviewSheet, kpiSheet, workoutSheet];
 }
 
 // ---- writers ---------------------------------------------------------------------------
@@ -362,6 +376,7 @@ const NUM_FMT: Partial<Record<ColType, string>> = {
   datetime: 'yyyy-mm-dd hh:mm',
   min: '0.0',
   int: '0',
+  dec2: '0.00',
 };
 
 function xlsxValue(type: ColType, v: Cell): ExcelJS.CellValue {

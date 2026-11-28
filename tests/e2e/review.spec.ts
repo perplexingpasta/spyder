@@ -51,8 +51,28 @@ test('review opens at 17:00, gates on leftovers, persists and completes', async 
       .poll(() => (s.db().prepare('SELECT COUNT(*) AS n FROM kpi_values').get() as { n: number }).n)
       .toBe(1);
 
+    // P110: Workout, below KPIs. Rounded to 2 decimals; zero clears a value; a day with nothing left has no row.
+    const wo = (date: string) => s.db().prepare('SELECT bodyweight, distance FROM workout WHERE date = ?').get(date);
+    const weight = d.getByTestId('workout-bodyweight');
+    const ran = d.getByTestId('workout-distance');
+    await weight.fill('72.456');
+    await weight.press('Enter');
+    await expect(weight).toHaveValue('72.46');
+    await ran.fill('5.2');
+    await ran.press('Enter');
+    await expect.poll(() => wo('2026-11-24')).toEqual({ bodyweight: 72.46, distance: 5.2 });
+    await ran.fill('0');
+    await ran.press('Enter');
+    await expect(ran).toHaveValue('');
+    await expect.poll(() => wo('2026-11-24')).toEqual({ bodyweight: 72.46, distance: null });
+    await ran.fill('4.75');
+    await ran.press('Enter');
+    await expect.poll(() => wo('2026-11-24')).toEqual({ bodyweight: 72.46, distance: 4.75 });
+
     await d.reload();
     await d.getByTestId('bullets-win').waitFor();
+    await expect(weight).toHaveValue('72.46');
+    await expect(ran).toHaveValue('4.75');
     const values = async (kind: string) =>
       d.getByTestId(`bullets-${kind}`).getByTestId('bullet-input').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
     expect(await values('win')).toEqual(['Shipped the review page']);
@@ -102,6 +122,49 @@ test('review opens at 17:00, gates on leftovers, persists and completes', async 
     await d.evaluate(() => (location.hash = '#/dashboard/review/2026-11-22'));
     await expect(prod).toHaveText('0m/10m');
     await expect(prod).not.toHaveClass(/text-(red|green)/);
+    // P110: Workout is there every day, empty until logged; clearing both fields leaves no row.
+    await expect(weight).toHaveValue('');
+    await weight.fill('71.9');
+    await weight.press('Enter');
+    await expect.poll(() => wo('2026-11-22')).toEqual({ bodyweight: 71.9, distance: null });
+    await weight.fill('');
+    await weight.press('Enter');
+    await expect.poll(() => wo('2026-11-22')).toBeUndefined();
+  } finally {
+    await s.close();
+  }
+});
+
+test('Workout can be filled in for past days, stepping back with Previous day (P110)', async () => {
+  const s = await launch({ now: '2026-11-28T12:00:00' }); // Saturday
+  try {
+    const d = s.dashboard;
+    await d.evaluate(() => window.spyder.openDashboard('review'));
+    await expect(d.getByTestId('date-label')).toContainText('Nov 28');
+    // Last week, Sat 21 to Fri 27: step back from today and fill each day.
+    const kg = [73.4, 73.2, 73.25, 73.0, 72.9, 72.85, 72.6]; // Nov 27 back to Nov 21
+    const km = [5, null, 8.5, null, 3.25, null, 10];
+    for (let i = 0; i < 7; i++) {
+      await d.getByRole('button', { name: 'Previous day' }).click();
+      await expect(d.getByTestId('date-label')).toContainText(`Nov ${27 - i}`);
+      await d.getByTestId('workout-bodyweight').fill(String(kg[i]));
+      await d.getByTestId('workout-bodyweight').press('Enter');
+      if (km[i] !== null) {
+        await d.getByTestId('workout-distance').fill(String(km[i]));
+        await d.getByTestId('workout-distance').press('Enter');
+      }
+      await expect.poll(() => s.db().prepare('SELECT bodyweight, distance FROM workout WHERE date = ?').get(`2026-11-${27 - i}`)).toEqual({
+        bodyweight: kg[i],
+        distance: km[i],
+      });
+    }
+    // Today can't be passed: Next day stops there.
+    await d.getByRole('button', { name: 'Back to today' }).click();
+    await expect(d.getByRole('button', { name: 'Next day' })).toBeDisabled();
+    // Month adds them up: first weigh-in Nov 21 (72.60), latest Nov 27 (73.40).
+    await d.evaluate(() => window.spyder.openDashboard('month'));
+    await expect(d.getByTestId('workout-bodyweight-chart')).toContainText('73.40 kg · +0.80 kg');
+    await expect(d.getByTestId('workout-distance-chart')).toContainText('26.75 km · 4 runs');
   } finally {
     await s.close();
   }

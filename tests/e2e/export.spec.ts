@@ -17,7 +17,7 @@ const at = (h: number, m = 0) => new Date(2026, 10, 24, h, m).getTime();
 const EVIL = "=cmd|' /C calc'!A0";
 const INTL = 'Zoë 🚀 日本語のページ — Привет';
 
-test('export: 7 sheets (P50), counts and minutes match the DB, CSVs round-trip', async () => {
+test('export: 8 sheets (P50, P110), counts and minutes match the DB, CSVs round-trip', async () => {
   const dir = freshDataDir();
   seed(dir, 14, TO);
   {
@@ -115,6 +115,12 @@ test('export: 7 sheets (P50), counts and minutes match the DB, CSVs round-trip',
     // Reviews and KPIs have data from the seed.
     expect(wb.getWorksheet('Reviews')!.rowCount).toBeGreaterThan(1);
     expect(wb.getWorksheet('KPIs')!.columnCount).toBeGreaterThan(1);
+    // P110: Workout, one row per day with a value, 2-decimal numbers.
+    const workout = wb.getWorksheet('Workout')!;
+    expect((workout.getRow(1).values as unknown[]).slice(1)).toEqual(['Date', 'Bodyweight (kg)', 'Distance ran (km)']);
+    expect(workout.rowCount - 1).toBe(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM workout WHERE date >= ? AND date <= ?', FROM, TO)!.n);
+    expect(workout.rowCount).toBeGreaterThan(1);
+    expect(workout.getCell('B2').numFmt).toBe('0.00');
 
     // ---- CSV ---------------------------------------------------------------------
     const csvDir = join(out, 'export (CSV)');

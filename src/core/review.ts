@@ -1,5 +1,6 @@
 // Report and review view models (plan §11 getDay / getReview, P24).
 import type { DaySummary } from './aggregate';
+import type { WorkoutDay } from './workout';
 
 export interface DayVM {
   date: string;
@@ -38,6 +39,8 @@ export interface ReviewVM {
   kpis: Kpi[];
   kpiValues: Record<string, number>;
   leftoverCount: number;
+  /** P110: the day's Workout values. */
+  workout: WorkoutDay;
   /** P108: the efficiency setting is on. */
   efficiency: boolean;
 }

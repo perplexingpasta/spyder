@@ -7,6 +7,7 @@ import { Db } from '../../src/main/db/db';
 import { summaryFor } from '../../src/main/report';
 import { loadSettings } from '../../src/main/settings';
 import { rangeTexts } from '../../src/renderer/dashboard/stats';
+import { bodyweightSummary, distanceSummary, type WorkoutDay } from '../../src/core/workout';
 import { freshDataDir, launch, seed, shot } from './helpers';
 
 const TODAY = '2026-11-24';
@@ -89,10 +90,28 @@ test('Week and Month render from 60 seeded days', async () => {
     expect(goalCells).toEqual(metDates);
     await expect(d.getByTestId('trend-productive').locator('.recharts-line')).toHaveCount(1);
     await expect(d.getByTestId('kpi-chart')).toHaveCount(2);
+    // P110: the Workout row, its corners from the seeded month.
+    const md = monthDates(TODAY);
+    const db = new Db(join(dir, 'spyder.db'));
+    const wo = (() => {
+      try {
+        return db.all<WorkoutDay>('SELECT date, bodyweight, distance FROM workout WHERE date >= ? AND date <= ?', md[0], md[md.length - 1]);
+      } finally {
+        db.close();
+      }
+    })();
+    await expect(d.getByTestId('workout-bodyweight-chart')).toContainText(bodyweightSummary(wo)!);
+    await expect(d.getByTestId('workout-distance-chart')).toContainText(distanceSummary(wo)!);
+    await expect(d.getByTestId('workout-distance-chart').locator('.recharts-bar-rectangle')).toHaveCount(wo.filter((w) => w.distance !== null).length);
     await d.mouse.move(0, 0);
     await shot(d, 'month');
     await d.getByTestId('month').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     await shot(d, 'month-bottom');
+    // A month with no workout values has no Workout row.
+    await d.evaluate(() => (location.hash = '#/dashboard/month/2026-08-15'));
+    await expect(d.getByTestId('date-label')).toContainText('Aug');
+    await d.getByTestId('heatmap').waitFor();
+    await expect(d.getByTestId('workout-bodyweight-chart')).toHaveCount(0);
   } finally {
     await s.close();
   }

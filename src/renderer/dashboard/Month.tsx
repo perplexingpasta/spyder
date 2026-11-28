@@ -1,8 +1,9 @@
-// Month page (plan §12, design/DESIGN.md §4 Month): calendar heatmap, trend lines, KPI charts.
+// Month page (plan §12, design/DESIGN.md §4 Month): calendar heatmap, trend lines, KPI charts, Workout (P110).
 import { format } from 'date-fns';
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { dayStartFromKey } from '../../core/schedule';
 import { monthDates, type DayLite, type RangeVM } from '../../core/trends';
+import { bodyweightSummary, distanceSummary } from '../../core/workout';
 import { axis, EfficiencyTrend, LineTip, Trend } from './charts';
 import { anyRated, RangeStats } from './Week';
 import { Card, Empty, TopBar, useLoader } from './parts';
@@ -53,6 +54,7 @@ export function Month({ date, onDate }: { date: string; onDate: (d: string) => v
           </div>
         </div>
         <KpiCharts vm={vm} />
+        <WorkoutCharts vm={vm} />
       </div>
     </>
   );
@@ -197,6 +199,67 @@ function KpiCharts({ vm }: { vm: RangeVM }) {
           </Card>
         );
       })}
+    </div>
+  );
+}
+
+/** P110: Bodyweight (a line zoomed to its range) and Distance ran (bars from 0), hidden when the month has neither. */
+function WorkoutCharts({ vm }: { vm: RangeVM }) {
+  const weight = bodyweightSummary(vm.workout);
+  const distance = distanceSummary(vm.workout);
+  if (!weight && !distance) return null;
+  const byDate = new Map(vm.workout.map((w) => [w.date, w]));
+  const data = vm.days.map((d) => ({
+    label: d.date.slice(8),
+    w: byDate.get(d.date)?.bodyweight ?? null,
+    km: byDate.get(d.date)?.distance ?? null,
+  }));
+  const grid = <CartesianGrid vertical={false} stroke="var(--color-border)" strokeDasharray="3 3" />;
+  const x = <XAxis dataKey="label" {...axis} interval="preserveStartEnd" minTickGap={16} />;
+  return (
+    <div className="mt-4 grid grid-cols-12 gap-4">
+      <Card title="Bodyweight" right={weight ?? undefined} className="col-span-6" testId="workout-bodyweight-chart">
+        {!weight ? (
+          <Empty>No values this month</Empty>
+        ) : (
+          <div style={{ height: 120 }} className="w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
+                {grid}
+                {x}
+                <YAxis width={36} {...axis} domain={[(lo: number) => Math.floor(lo - 0.25), (hi: number) => Math.ceil(hi + 0.25)]} tickCount={3} />
+                <Tooltip content={<LineTip fmt={(v) => `${v.toFixed(2)} kg`} />} cursor={{ stroke: 'var(--color-border-strong)' }} />
+                <Line
+                  dataKey="w"
+                  stroke="var(--color-timed)"
+                  strokeWidth={2}
+                  dot={{ r: 2.5, fill: 'var(--color-timed)', strokeWidth: 0 }}
+                  activeDot={{ r: 4 }}
+                  connectNulls
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </Card>
+      <Card title="Distance ran" right={distance ?? undefined} className="col-span-6" testId="workout-distance-chart">
+        {!distance ? (
+          <Empty>No runs this month</Empty>
+        ) : (
+          <div style={{ height: 120 }} className="w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
+                {grid}
+                {x}
+                <YAxis width={36} {...axis} tickCount={3} />
+                <Tooltip content={<LineTip fmt={(v) => `${v.toFixed(2)} km`} />} cursor={{ fill: 'var(--color-surface-2)' }} />
+                <Bar dataKey="km" fill="var(--color-timed)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

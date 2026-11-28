@@ -2,6 +2,7 @@
 import type { AppRow, DaySummary } from './aggregate';
 import type { ActivityCategory } from './categorize';
 import { addDays, dateKey, dayStartFromKey } from './schedule';
+import type { WorkoutDay } from './workout';
 
 /** Bar stacks for one day (P38). The four work stacks sum to workSec. */
 export interface DayStacks {
@@ -166,6 +167,8 @@ export interface RangeVM {
   streak: number;
   kpis: { id: string; name: string; unit: string | null }[];
   kpiValues: KpiPoint[];
+  /** P110: the range's days with Workout values, by date. */
+  workout: WorkoutDay[];
   /** P108: the efficiency setting is on. */
   efficiency: boolean;
 }

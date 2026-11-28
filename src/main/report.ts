@@ -10,6 +10,7 @@ import { relabelFirefox } from '../core/titlePatterns';
 import type { DayActivity } from '../core/aggregate';
 import { toAsk, type AskRow } from '../core/asks';
 import { dayLite, type RangeVM } from '../core/trends';
+import { workoutValue, type WorkoutDay, type WorkoutField } from '../core/workout';
 import type { Db } from './db/db';
 import * as repo from './db/repo';
 import { reflectedMs } from './reflect';
@@ -117,6 +118,7 @@ export function rangeVM(db: Db, from: string, to: string, nowMs: number, setting
     kpiValues: db
       .all<{ date: string; kpi_id: string; value: number }>('SELECT date, kpi_id, value FROM kpi_values WHERE date >= ? AND date <= ? ORDER BY date', from, to)
       .map((r) => ({ date: r.date, kpiId: r.kpi_id, value: r.value })),
+    workout: db.all<WorkoutDay>('SELECT date, bodyweight, distance FROM workout WHERE date >= ? AND date <= ? ORDER BY date', from, to),
     efficiency: settings.efficiency,
   };
 }
@@ -157,6 +159,7 @@ export function reviewVM(db: Db, date: string | undefined, nowMs: number, settin
       db.all<{ kpi_id: string; value: number }>('SELECT kpi_id, value FROM kpi_values WHERE date = ?', d).map((r) => [r.kpi_id, r.value]),
     ),
     leftoverCount: leftovers(summary),
+    workout: db.get<WorkoutDay>('SELECT date, bodyweight, distance FROM workout WHERE date = ?', d) ?? { date: d, bodyweight: null, distance: null },
     efficiency: settings.efficiency,
   };
 }
@@ -193,6 +196,17 @@ export function setKpiValue(db: Db, date: string, kpiId: string, value: number |
       'INSERT INTO kpi_values (date, kpi_id, value) VALUES (?, ?, ?) ON CONFLICT(date, kpi_id) DO UPDATE SET value = excluded.value',
       date, kpiId, value,
     );
+}
+
+/** P110: saves one Workout field for a day (rounded; zero or blank clears it). A day with nothing left has no row. */
+export function setWorkout(db: Db, date: string, field: WorkoutField, value: number | null): number | null {
+  const v = workoutValue(value);
+  const col = field === 'bodyweight' ? 'bodyweight' : 'distance';
+  db.transaction(() => {
+    db.run(`INSERT INTO workout (date, ${col}) VALUES (?, ?) ON CONFLICT(date) DO UPDATE SET ${col} = excluded.${col}`, date, v);
+    db.run('DELETE FROM workout WHERE date = ? AND bodyweight IS NULL AND distance IS NULL', date);
+  });
+  return v;
 }
 
 /** P52: after an edit, a completed review's snapshot numbers follow the day (completion time unchanged). */

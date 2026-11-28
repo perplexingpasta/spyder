@@ -7,6 +7,21 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-11-28: Workout on Review and Month (P110)
+
+**What**
+- Review has a new **Workout** card below KPIs, every day, past days included (step back with ‹ to fill in a missed week): **Bodyweight** (kg) and **Distance ran** (km). Values are rounded to 2 decimals; zero or blank clears one.
+- Month has a Workout row below the KPI graphs: a **Bodyweight** line zoomed to the month's range (corner: latest value and change, e.g. `72.92 kg · −0.46 kg`) and **Distance ran** bars (corner: total and runs, e.g. `53.10 km · 8 runs`). Hidden when the month has no values.
+- The export has a new **Workout** sheet (and `workout.csv`): Date, Bodyweight (kg), Distance ran (km).
+
+**Why**
+The user wants to log bodyweight and running and see them over time, kept apart from work KPIs.
+
+**If you pull this**
+- Migration 012 adds a `workout` table (`date`, `bodyweight`, `distance`).
+- New IPC call `setWorkout(date, field, value)`; `ReviewVM.workout` and `RangeVM.workout` are new.
+- The export now has 8 sheets. `npm run seed` also writes workout values.
+
 ## 2026-11-28: Week shows productive time when efficiency is off (P109)
 
 **What**

@@ -10,6 +10,7 @@ import appPaths from './008_app_paths.sql?raw';
 import sleepTag from './009_sleep_tag.sql?raw';
 import sleepBeige from './010_sleep_beige.sql?raw';
 import gadget from './011_gadget.sql?raw';
+import workout from './012_workout.sql?raw';
 import type { Migration } from '../migrate';
 
 export const MIGRATIONS: Migration[] = [
@@ -24,4 +25,5 @@ export const MIGRATIONS: Migration[] = [
   { version: 9, sql: sleepTag },
   { version: 10, sql: sleepBeige },
   { version: 11, sql: gadget },
+  { version: 12, sql: workout },
 ];

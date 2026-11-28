@@ -174,6 +174,10 @@ function seedDay(dayMs: number, isLast: boolean): void {
   db.run('INSERT INTO review_items (id, date, kind, text, sort, created_ms) VALUES (?, ?, ?, ?, ?, ?)', randomUUID(), key, 'improve', pick(IMPROVE), sort, win.endMs);
   db.run('INSERT OR REPLACE INTO kpi_values (date, kpi_id, value) VALUES (?, ?, ?)', key, kpis.emails, int(8, 30));
   db.run('INSERT OR REPLACE INTO kpi_values (date, kpi_id, value) VALUES (?, ?, ?)', key, kpis.deep, int(1, 4));
+  // Workout (P110): a slowly falling bodyweight most days, a run on some. Drawn last so the day's other values don't change.
+  const kg = r() < 0.8 ? Math.round((75 - (Math.floor(dayMs / 86_400_000) % 90) * 0.03 + r() * 0.6) * 100) / 100 : null;
+  const km = r() < 0.5 ? Math.round((3 + r() * 7) * 100) / 100 : null;
+  if (kg !== null || km !== null) db.run('INSERT OR REPLACE INTO workout (date, bodyweight, distance) VALUES (?, ?, ?)', key, kg, km);
   if (!isLast) {
     const s = summaryFor(db, key, end, loadSettings(db));
     db.run(

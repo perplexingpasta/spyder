@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { DaySummary } from '../../core/aggregate';
 import { fmtDuration, fmtTime } from '../../core/format';
 import type { Kpi, ReviewItem } from '../../core/review';
+import type { WorkoutDay, WorkoutField } from '../../core/workout';
 import type { Tag } from '../../core/types';
 import { AnswerInput, Btn, inputCls, WrapInput } from '../ui/controls';
 import { Timeline } from './Timeline';
@@ -77,6 +78,7 @@ export function Review({ date, onDate, onChanged }: { date?: string; onDate: (d:
             />
           </Card>
           <Kpis key={vm.date} date={vm.date} kpis={vm.kpis} values={vm.kpiValues} onChanged={refresh} />
+          <Workout key={`wo${vm.date}`} w={vm.workout} />
         </div>
       </div>
     </>
@@ -436,6 +438,44 @@ function KpiInput({ date, kpi, value }: { date: string; kpi: Kpi; value: number 
         className={clsx(inputCls, 'h-8 w-24 text-right tabular')}
       />
       <span className="w-14 text-muted">{kpi.unit ?? ''}</span>
+    </label>
+  );
+}
+
+// ---- Workout (P110) ----------------------------------------------------------------
+/** Two fixed rows, every day: bodyweight and distance ran. Not a KPI, so nothing to set up. */
+function Workout({ w }: { w: WorkoutDay }) {
+  return (
+    <Card title="Workout" testId="workout">
+      <WorkoutInput date={w.date} field="bodyweight" label="Bodyweight" unit="kg" value={w.bodyweight} />
+      <WorkoutInput date={w.date} field="distance" label="Distance ran" unit="km" value={w.distance} />
+    </Card>
+  );
+}
+
+function WorkoutInput({ date, field, label, unit, value }: { date: string; field: WorkoutField; label: string; unit: string; value: number | null }) {
+  const [v, setV] = useState(value === null ? '' : String(value));
+  const save = async () => {
+    const n = v.trim() === '' ? null : Number(v);
+    const stored = await window.spyder.setWorkout(date, field, n);
+    setV(stored === null ? '' : String(stored));
+  };
+  return (
+    <label className="flex h-11 items-center gap-3 border-b border-border text-[13px] last-of-type:border-0">
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <input
+        data-testid={`workout-${field}`}
+        type="number"
+        inputMode="decimal"
+        step="0.01"
+        min="0"
+        value={v}
+        onChange={(e) => setV(e.target.value)}
+        onBlur={() => void save()}
+        onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+        className={clsx(inputCls, 'h-8 w-24 text-right tabular')}
+      />
+      <span className="w-14 text-muted">{unit}</span>
     </label>
   );
 }
