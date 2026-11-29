@@ -6,6 +6,7 @@ import { resolveDomain, type OmniboxMemo } from '../../core/url';
 import type { AppCtx } from '../context';
 import { rememberAppPath } from '../appIcons';
 import { insertActivity } from '../db/repo';
+import { log } from '../log';
 import type { EngineHost } from '../engineHost';
 import type { IdleSource } from '../idle';
 import { ChromeUrlClient } from './chromeUrl';
@@ -50,9 +51,11 @@ export class Tracker {
     this.fg.start();
     this.chrome.start();
     const loop = () => {
-      void this.tick().finally(() => {
-        this.timer = setTimeout(loop, this.intervalMs);
-      });
+      void this.tick()
+        .catch((e: unknown) => log.error('sample', e))
+        .finally(() => {
+          this.timer = setTimeout(loop, this.intervalMs);
+        });
     };
     this.timer = setTimeout(loop, this.intervalMs);
     this.batchTimer = setInterval(() => this.write(), BATCH_MS);

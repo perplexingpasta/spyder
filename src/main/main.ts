@@ -125,6 +125,9 @@ async function boot(): Promise<void> {
   addDebugHook('injectActivity', (s: ActivitySample) => host.feedSample(s));
   addDebugHook('setScale', (scale: number) => ctx.clock.setScale(scale));
   addDebugHook('tick', () => host.dispatch({ type: 'TICK' }));
+  addDebugHook('failTicks', (n: number) => {
+    host.failTicks = n;
+  });
   ctx.widget = createWidget(ctx);
   ctx.dashboard = createDashboard(ctx);
   ctx.prompt = createPrompt(ctx);

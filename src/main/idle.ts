@@ -4,6 +4,7 @@ import type { AwayReason } from '../core/types';
 import type { AppCtx } from './context';
 import { addDebugHook } from './debug';
 import type { EngineHost } from './engineHost';
+import { log } from './log';
 
 const POLL_MS = 5000;
 
@@ -22,14 +23,22 @@ export function startIdle(app: AppCtx, host: EngineHost): IdleSource {
     return fakeReal ? 0 : powerMonitor.getSystemIdleTime();
   };
 
-  const begin = (reason: AwayReason, atMs = app.clock.now()) => {
-    host.dispatch({ type: 'AWAY_BEGIN', atMs: Math.max(atMs, lastAwayEndMs), reason });
+  // P113: these run from power events and a timer, so an error is logged here instead of escaping.
+  const safe = (what: string, fn: () => void) => {
+    try {
+      fn();
+    } catch (e) {
+      log.error(what, e);
+    }
   };
-  const end = () => {
-    if (!host.state.away) return;
-    lastAwayEndMs = app.clock.now();
-    host.dispatch({ type: 'AWAY_END' });
-  };
+  const begin = (reason: AwayReason, atMs = app.clock.now()) =>
+    safe('away begin', () => host.dispatch({ type: 'AWAY_BEGIN', atMs: Math.max(atMs, lastAwayEndMs), reason }));
+  const end = () =>
+    safe('away end', () => {
+      if (!host.state.away) return;
+      lastAwayEndMs = app.clock.now();
+      host.dispatch({ type: 'AWAY_END' });
+    });
 
   const poll = () => {
     const idle = idleSec();

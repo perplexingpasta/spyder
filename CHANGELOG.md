@@ -7,6 +7,19 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-11-29: One error no longer stops the block loop (P113)
+
+**What**
+- If a tick fails, Spyder logs it and the next tick still runs, so blocks keep ending, prompts keep coming and the bar keeps counting. Before, one error stopped the loop until Spyder was restarted.
+- A failing away event (idle, sleep, lock) or activity sample is logged the same way, instead of escaping as an uncaught error.
+
+**Why**
+The tick only scheduled its next run after a successful one, so a single error froze the app while it looked fine.
+
+**If you pull this**
+- New debug hook `failTicks(n)`: the next `n` engine ticks throw. `debug.state().host.failTicks` shows how many are left.
+- New e2e spec `tests/e2e/resilience.spec.ts`.
+
 ## 2026-11-29: Errors are written to a log file (P113)
 
 **What**

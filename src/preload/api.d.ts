@@ -84,6 +84,8 @@ export interface DebugApi {
   advance(sec: number): Promise<void>;
   setScale(scale: number): Promise<void>;
   tick(): Promise<void>;
+  /** P113: the next `n` engine ticks throw, to show the loop survives an error. */
+  failTicks(n: number): Promise<void>;
   simulateIdle(lastInputMs: number | null): Promise<void>;
   simulateSuspend(): Promise<void>;
   simulateResume(): Promise<void>;

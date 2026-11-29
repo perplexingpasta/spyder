@@ -13,6 +13,7 @@ import { isEfficiency, TAGS, tagOf, type Ctx, type Effect, type EngineError, typ
 import type { GadgetPayload, WidgetPayload } from '../preload/api';
 import type { AppCtx } from './context';
 import * as repo from './db/repo';
+import { log } from './log';
 import { toast } from './notify';
 import { listRows } from './gadget';
 import { listToAsk, refreshReview, summaryFor } from './report';
@@ -29,6 +30,8 @@ type Result = { ok: true } | EngineError;
 export class EngineHost {
   state: EngineState = initialState();
   toastCount = 0;
+  /** Debug (failTicks): this many coming TICKs throw, to show the loop survives an error (P113). */
+  failTicks = 0;
   private schedule: ScheduleRow[] = [];
   private overrides = new Map<string, DayOverride>();
   private rules: Rule[] = [];
@@ -89,10 +92,16 @@ export class EngineHost {
   boot(): void {
     this.dispatch({ type: 'BOOT', heartbeat: repo.loadHeartbeat(this.app.db) });
     const loop = () => {
-      this.dispatch({ type: 'TICK' });
-      // One real second normally; faster when the clock is sped up for tests, so timers stay accurate.
-      const s = this.app.clock.scale;
-      this.timer = setTimeout(loop, s > 1 ? Math.max(50, 1000 / s) : 1000);
+      // P113: one failing tick is logged and the next one still comes, so the loop can't stop for good.
+      try {
+        this.dispatch({ type: 'TICK' });
+      } catch (e) {
+        log.error('tick', e);
+      } finally {
+        // One real second normally; faster when the clock is sped up for tests, so timers stay accurate.
+        const s = this.app.clock.scale;
+        this.timer = setTimeout(loop, s > 1 ? Math.max(50, 1000 / s) : 1000);
+      }
     };
     this.timer = setTimeout(loop, 0);
   }
@@ -103,6 +112,10 @@ export class EngineHost {
   }
 
   dispatch(ev: EngineEvent): EngineError | null {
+    if (ev.type === 'TICK' && this.failTicks > 0) {
+      this.failTicks--;
+      throw new Error('debug: failTicks');
+    }
     const ctx = this.ctx();
     const r = reduce(this.state, ev, ctx);
     if (r.error) return r.error;
@@ -362,6 +375,7 @@ export class EngineHost {
     return {
       engine: this.state,
       toastCount: this.toastCount,
+      failTicks: this.failTicks,
       widgetVM: this.widget(),
       promptState: this.promptState(),
       today: dateKey(this.app.clock.now()),
