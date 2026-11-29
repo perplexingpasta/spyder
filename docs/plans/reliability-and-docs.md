@@ -2,7 +2,7 @@
 
 **Behaviour:** P112 and P113 (recorded in phase 0). **Docs rule:** ADR-0013 (recorded in phase 0). **Terms:** `CONTEXT.md`.
 
-**Status:** phase 0 done 2026-11-29 (P112, P113, ADR-0013 and the Backup term recorded). Baseline: typecheck, lint, 173 unit tests and 63 e2e tests green (1 skipped: `installed.spec.ts` needs `SPYDER_EXE`); `npm run test:e2e` took 218 s. Phase 1 done (`4c776eb`). Phase 2 done: `resilience.spec.ts` failed with the fix removed (the prompt never appeared) and passes with it; 66 e2e green. Phase 3 done: 193 unit and 68 e2e green; checked on a copy of the real data (a daily copy appeared, passed `quick_check`, and every table matched, apart from the `sundayRest` setting that P111's new code adds at launch). *As built:* the pre-update copy is skipped when the file has no applied version, not by checking whether the file existed, so one check covers a new file and an empty one; the manual check launched the built app hidden on the copy (Playwright `launch`) instead of `npm run dev`, so no windows or capture ran. Phase 4 done: 230 unit tests in about 1.5 s; lines covered: `blockEdit.ts` 99%, `repo.ts` 57% (projects, rules, title patterns and schedule saving are left to e2e), `report.ts` 44% (the view-model builders are left to e2e); one break per new test file turned it red; no bug found. Phase 5 not started.
+**Status:** phase 0 done 2026-11-29 (P112, P113, ADR-0013 and the Backup term recorded). Baseline: typecheck, lint, 173 unit tests and 63 e2e tests green (1 skipped: `installed.spec.ts` needs `SPYDER_EXE`); `npm run test:e2e` took 218 s. Phase 1 done (`4c776eb`). Phase 2 done: `resilience.spec.ts` failed with the fix removed (the prompt never appeared) and passes with it; 66 e2e green. Phase 3 done: 193 unit and 68 e2e green; checked on a copy of the real data (a daily copy appeared, passed `quick_check`, and every table matched, apart from the `sundayRest` setting that P111's new code adds at launch). *As built:* the pre-update copy is skipped when the file has no applied version, not by checking whether the file existed, so one check covers a new file and an empty one; the manual check launched the built app hidden on the copy (Playwright `launch`) instead of `npm run dev`, so no windows or capture ran. Phase 4 done: 230 unit tests in about 1.5 s; lines covered: `blockEdit.ts` 99%, `repo.ts` 57% (projects, rules, title patterns and schedule saving are left to e2e), `report.ts` 44% (the view-model builders are left to e2e); one break per new test file turned it red; no bug found. Phase 5 done: 16 pages in `docs/behaviour/` (README plus 15 areas; `look.md` was added for theme, font, glass and colours) cite 92 decisions and list 21 as superseded; `check:docs` passes and failed on each of a new P row, a made-up P number and a removed superseded line; every settings key is on `settings.md`; every backticked phrase is in the code or is a filled-in example of a template there; the cold read was done by reading only `loop-and-blocks.md` (no subagent); the pages total 48 KB against the log's 73 KB, and a change reads one page of 1–5 KB.
 
 This plan says *what*, *why*, *how* and *in what order*. Where it disagrees with a P decision or an ADR, the decision wins: stop and ask the user. Each phase ends green on `npm run typecheck`, `npm run lint` and `npm test`. Phases 1–3 also run `npm run test:e2e`. No phase starts before the previous one is verified. After 3 failed attempts at the same problem, stop and ask the user (AGENTS.md).
 
@@ -243,10 +243,10 @@ Load the `writing-for-agents` skill before writing these pages or editing `AGENT
 
 ## Done when
 
-- [ ] P112, P113 and ADR-0013 are recorded; ADR-0013 is accepted.
-- [ ] `logs/spyder.log` gets startup lines, errors, backups and crashes; repeats are folded.
-- [ ] `resilience.spec.ts` proves the loop survives failing ticks and failed without the fix.
-- [ ] Daily backups and pre-update backups exist, verify themselves, are pruned to 14 + 5 and never touch other files. The README explains restore. Checked once on a copy of the real data.
-- [ ] Vitest covers block edits, storage, reports and migrations in a few seconds.
-- [ ] `docs/behaviour/` covers every live P decision, `check:docs` guards it in CI, and AGENTS.md points to it.
-- [ ] Each phase is its own commit, made after the user's yes, with a CHANGELOG entry. Nothing pushed.
+- [x] P112, P113 and ADR-0013 are recorded; ADR-0013 is accepted.
+- [x] `logs/spyder.log` gets startup lines, errors, backups and crashes; repeats are folded.
+- [x] `resilience.spec.ts` proves the loop survives failing ticks and failed without the fix.
+- [x] Daily backups and pre-update backups exist, verify themselves, are pruned to 14 + 5 and never touch other files. The README explains restore. Checked once on a copy of the real data.
+- [x] Vitest covers block edits, storage, reports and migrations in a few seconds.
+- [x] `docs/behaviour/` covers every live P decision, `check:docs` guards it in CI, and AGENTS.md points to it.
+- [x] Each phase is its own commit, made after the user's yes, with a CHANGELOG entry. Nothing pushed.

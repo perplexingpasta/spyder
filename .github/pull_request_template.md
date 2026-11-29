@@ -4,7 +4,7 @@
 
 ## Checks
 
-- [ ] `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e` pass
+- [ ] `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:docs` and `npm run test:e2e` pass
 - [ ] A test was added or extended for the behaviour change
 - [ ] For UI changes: before/after screenshots from `tests/e2e/__shots__/`, compared with `design/DESIGN.md`
-- [ ] New behaviour is recorded in `docs/product-decisions.md`
+- [ ] New behaviour is recorded in `docs/product-decisions.md` and its `docs/behaviour/` page

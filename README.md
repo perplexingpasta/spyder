@@ -114,6 +114,7 @@ The core logic never reads the real clock. Time is passed in, so tests can run a
 | File | Read it for |
 |---|---|
 | [`CONTEXT.md`](CONTEXT.md) | The vocabulary: block, loop, answer, untracked, nudge, review… |
+| [`docs/behaviour/`](docs/behaviour/) | How Spyder behaves now, one page per area |
 | [`docs/product-decisions.md`](docs/product-decisions.md) | Every behavior decision and why it was made |
 | [`docs/adr/`](docs/adr/) | Architecture decisions (why Electron, why `node:sqlite`, why no AI, …) |
 | [`SPYDER_PLAN.md`](SPYDER_PLAN.md) | The full original spec and the build log |

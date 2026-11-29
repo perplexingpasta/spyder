@@ -1,6 +1,6 @@
 # Product decisions
 
-Settled product-behavior decisions, with the reasoning, so they don't have to be re-asked. Architectural decisions live in `docs/adr/`.
+Settled product-behavior decisions, with the reasoning, so they don't have to be re-asked. How Spyder behaves now is in `docs/behaviour/`, which wins over this log (ADR-0013). Architectural decisions live in `docs/adr/`.
 
 **Decided by:** **User** means the user chose it explicitly (2026-11-21 grilling session). **Claude** means a default Claude picked to fill a gap the user didn't address; the user may revisit these.
 

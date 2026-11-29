@@ -7,7 +7,8 @@ Spyder is a personal Windows app (Electron + React + TypeScript) that runs back-
 Each one owns its own subject. Update the owner, and point to it from elsewhere.
 
 - **`CONTEXT.md`**: the glossary. Use its terms exactly in code, UI copy and commits. Read it first.
-- **`docs/product-decisions.md`**: every settled behavior decision (P1…), with the reasons. Read it before changing behavior. Ask the user about anything it doesn't cover, then record the answer as the next P number.
+- **`docs/behaviour/`**: how Spyder behaves **now**, one page per area (ADR-0013). Before changing behaviour, read the page for that area, then the decisions it cites.
+- **`docs/product-decisions.md`**: every settled decision (P1…), with the *why* and what was rejected. Ask the user about anything the pages and the log don't cover, then record the answer as the next P number. A new or changed decision gets its P row **and** its page updates in the same commit. If a page and the log disagree, ask the user.
 - **`docs/adr/`**: architectural decisions. Read the relevant ADR before touching storage, capture, the stack or the engine's shape. Record new hard-to-reverse choices as the next ADR.
 - **`SPYDER_PLAN.md`**: the original spec. Use it for nudge (§8), capture (§9), aggregation (§10), IPC (§11) and UI behavior (§12), and its progress log (§14) for what was verified and how. A later P decision overrides the plan. Its session engine (§7, E1–E19) is history: the block engine follows P58–P65 and ADR-0011.
 - **`design/DESIGN.md`**: visual spec (tokens, widget anatomy, pages). Follow it for any UI change.
@@ -38,7 +39,8 @@ Every change ends **green** on:
 ```
 npm run typecheck
 npm run lint
-npm test            # Vitest, src/core
+npm test            # Vitest, src/core and src/main
+npm run check:docs  # the behaviour pages cover every P decision
 npm run test:e2e    # builds, then Playwright (~minutes, one worker)
 ```
 

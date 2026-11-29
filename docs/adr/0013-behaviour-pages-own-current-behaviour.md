@@ -1,6 +1,6 @@
 # Behaviour pages own current behaviour; the decision log owns the why
 
-**Status:** proposed (2026-11-29). It becomes accepted when phase 5 of `docs/plans/reliability-and-docs.md` lands: the pages exist, `npm run check:docs` passes in CI, and AGENTS.md points to them.
+**Status:** accepted (2026-11-29). The pages exist, `npm run check:docs` runs in CI, and AGENTS.md points to them.
 
 `docs/product-decisions.md` records every settled decision with its reasons, and a later decision amends an earlier one by number. By P111 the log held 111 rows, 38 of them amending older ones. To learn how one part works today, a reader has to follow a chain (the bar: P43 → P46 → P47 → P49 → P50 → P63 → P82 → P83) and work out what's left standing. Agents read about 225 KB of docs before a change, and a missed amendment means building on a rule that no longer holds.
 

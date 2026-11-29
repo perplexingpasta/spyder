@@ -7,6 +7,20 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-11-29: Behaviour pages say how Spyder works now (ADR-0013)
+
+**What**
+- Nothing changes in the app. `docs/behaviour/` has one short page per area (the loop and blocks, the prompt, editing blocks, the bar, goal and scores, Today, Review, Week and Month, Visualizer, activity and rules, the gadget, Settings, export, data and safety, look). Each says how Spyder behaves now and cites the decisions behind each fact.
+- Its README lists the 21 decisions that no longer hold anywhere, each with what replaced it.
+- New `npm run check:docs` fails when a decision is neither cited nor listed as replaced, when a page cites a decision that doesn't exist, or when a page is behind the newest decision.
+
+**Why**
+To learn what one part does today, you had to follow a chain of amendments through 113 decisions. Now you read one page. ADR-0013 is accepted.
+
+**If you pull this**
+- Read `docs/behaviour/` before changing behaviour. The pages win over `docs/product-decisions.md`, which keeps the why.
+- A new or changed decision now updates its pages and their `Up to date with` line in the same commit. `npm run check:docs` is part of AGENTS.md → Verify, the PR template and the CI `check` job.
+
 ## 2026-11-29: Fast tests for block edits, storage, reports and migrations
 
 **What**
