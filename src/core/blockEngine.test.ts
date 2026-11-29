@@ -414,3 +414,15 @@ describe('asked about all day: time asleep or off outside work hours becomes Sle
     expect(gaps(r, r.fx)).toEqual([]);
   });
 });
+
+describe('bar goal met (P111)', () => {
+  it('is met at the goal, and always on a Sunday', () => {
+    const x = { goalSec: 18000, isDistracted: false, pendingCount: 0 };
+    expect(booted().view({ ...x, productiveTodaySec: 0 }).goalMet).toBe(false);
+    expect(booted().view({ ...x, productiveTodaySec: 18000 }).goalMet).toBe(true);
+    expect(booted(T(12, 0, 0, 29)).view({ ...x, productiveTodaySec: 0 }).goalMet).toBe(true); // Sunday
+    const off = booted(T(12, 0, 0, 29));
+    off.settings.sundayRest = false;
+    expect(off.view({ ...x, productiveTodaySec: 0 }).goalMet).toBe(false); // setting off
+  });
+});

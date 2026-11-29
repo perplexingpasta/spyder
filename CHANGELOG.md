@@ -7,6 +7,20 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-11-29: Sunday is a rest day (P111)
+
+**What**
+- On Sundays the daily goal counts as met whatever the productive time: the productive number is green on the bar, Today, Review, Week, Month and the Visualizer.
+- A Sunday with work hours adds to the streak and to goals hit; the export's Goal met says Yes.
+- Settings → Goal has a new **Sunday is a rest day** switch, on by default. Turn it off to judge Sunday like any day.
+
+**Why**
+Sunday is meant for rest, so the daily productive goal doesn't apply.
+
+**If you pull this**
+- New settings key `sundayRest` (on by default), so a Sunday that missed the goal now shows as met, including past Sundays.
+- `WidgetVM` has a new `goalMet` field; the bar and Visualizer use it instead of comparing productive time to the goal themselves.
+
 ## 2026-11-28: Workout on Review and Month (P110)
 
 **What**

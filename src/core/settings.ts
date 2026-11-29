@@ -49,6 +49,8 @@ export interface Settings {
   gadgetBounds: { x: number; y: number; width: number; height: number } | null;
   /** P108: efficiency (P75) is on: the prompt asks for it and the dashboard and exports show it. */
   efficiency: boolean;
+  /** P111: Sunday is a rest day: its daily goal counts as met whatever the productive time (on by default). */
+  sundayRest: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -82,6 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   gadgetHidden: false,
   gadgetBounds: null,
   efficiency: true,
+  sundayRest: true,
 };
 
 export interface ScheduleRow {

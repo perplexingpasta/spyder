@@ -30,6 +30,11 @@ export function dayStartFromKey(key: string): number {
 }
 
 /** Adds whole local days (DST-safe). */
+/** P111: with the setting on, Sunday is a rest day, so the daily goal counts as met whatever the productive time. */
+export function isRestDay(ms: number, sundayRest: boolean): boolean {
+  return sundayRest && new Date(ms).getDay() === 0;
+}
+
 export function addDays(ms: number, days: number): number {
   const d = new Date(ms);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()).getTime();

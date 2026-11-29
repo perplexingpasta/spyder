@@ -376,7 +376,7 @@ function StarClock({ s, w, nowMs }: { s: DaySummary; w: WidgetPayload | null; no
                 cy={C}
                 r={R.goal}
                 fill="none"
-                stroke={goalFrac >= 1 ? 'var(--color-green)' : '#B7A8FF'}
+                stroke={goalFrac >= 1 || s.goalMet ? 'var(--color-green)' : '#B7A8FF'}
                 strokeWidth={2.4}
                 strokeLinecap="round"
                 strokeDasharray={`${f(goalFrac * TAU * R.goal)} 9999`}
@@ -458,7 +458,7 @@ function Readout({ w, size, nowMs }: { w: WidgetPayload | null; size: number; no
       ? ['Press Start in Spyder', 'Not started', '#F2A33A']
       : [w.isDayOff ? 'Day off' : w.workdayPct >= 100 ? 'Workday done' : 'Before work hours', 'Off hours', '#8F8F99'];
   const pctText = w.goalPct ? `${Math.round((w.productiveTodaySec / w.goalSec) * 100)}%` : w.isDayOff ? '–' : `${Math.round(w.workdayPct)}%`;
-  const met = w.productiveTodaySec >= w.goalSec;
+  const met = w.goalMet;
   return (
     <div className="pointer-events-none absolute top-1/2 left-1/2 grid -translate-x-1/2 -translate-y-1/2 text-center" style={{ gap: 1.2 * u }} data-testid="viz-readout">
       <div className="truncate font-bold uppercase" style={{ fontSize: Math.max(9, 1.45 * u), letterSpacing: '.14em', color: tone === '#ECECEF' ? '#8F8F99' : tone, maxWidth: 34 * u }}>

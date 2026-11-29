@@ -8,7 +8,7 @@ import { streak } from './streaks';
 // Fixture day: Tue 2026-11-24, work hours 10:00–17:00 (scheduled 7 h = 25 200 s).
 const at = (h: number, m = 0, day = 24) => new Date(2026, 10, day, h, m).getTime();
 const rules: Rule[] = DEFAULT_RULES.map((r) => ({ ...r, isDefault: true }));
-const S = { goalSec: 18_000, appPercentScope: 'work_hours' as const };
+const S = { goalSec: 18_000, appPercentScope: 'work_hours' as const, sundayRest: true };
 
 const ses = (id: string, kind: DaySession['kind'], name: string | null, startedMs: number, endedMs: number | null, plannedSec: number | null = null): DaySession => ({
   id, kind, name, projectId: null, projectName: null, projectColor: null, plannedSec,
@@ -136,6 +136,13 @@ describe('daySummary', () => {
     expect(d2.apps).toEqual(base.apps);
     expect(d2.categoryTotals).toEqual(base.categoryTotals);
     expect(d2.timeline.activity).toEqual(base.timeline.activity);
+  });
+
+  it('P111: Sunday is a rest day, so the goal counts as met with no productive time', () => {
+    const empty = { ...fixture(), sessions: [], segments: [], away: [], activity: [], flags: [] };
+    expect(daySummary('2026-11-29', empty, rules, S).goalMet).toBe(true); // Sunday
+    expect(daySummary('2026-11-28', empty, rules, S).goalMet).toBe(false); // Saturday
+    expect(daySummary('2026-11-29', empty, rules, { ...S, sundayRest: false }).goalMet).toBe(false); // setting off
   });
 
   it('a day off uses the whole day as scope and has no score', () => {

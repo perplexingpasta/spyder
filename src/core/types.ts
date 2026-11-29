@@ -59,7 +59,7 @@ export interface WorkWindow {
   endMs: number;
 }
 
-export type EngineSettings = Pick<Settings, 'blockLengthSec' | 'keepWorkingStepMin' | 'trackFromStartup' | 'barPercent' | 'asleepScope'>;
+export type EngineSettings = Pick<Settings, 'blockLengthSec' | 'keepWorkingStepMin' | 'trackFromStartup' | 'barPercent' | 'asleepScope' | 'sundayRest'>;
 
 export interface Ctx {
   now: number;

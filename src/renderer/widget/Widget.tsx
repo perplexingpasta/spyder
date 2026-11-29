@@ -66,7 +66,7 @@ function Caps({ lines, className }: { lines: [string, string]; className?: strin
  */
 function Bar({ w }: { w: WidgetPayload }) {
   const red = w.isDistracted;
-  const met = w.productiveTodaySec >= w.goalSec;
+  const met = w.goalMet;
   // Cells are content-sized and spread evenly (P49); they're inert and drag like the gaps.
   const cell = 'flex min-w-0 items-center gap-2';
   return (

@@ -8,7 +8,7 @@ import { addMonths, dayEfficiency, dayLite, monthDates, rangeStats, stackTotal, 
 
 const at = (h: number, m = 0, day = 24) => new Date(2026, 10, day, h, m).getTime();
 const rules: Rule[] = DEFAULT_RULES.map((r) => ({ ...r, isDefault: true }));
-const S = { goalSec: 3600, appPercentScope: 'work_hours' as const };
+const S = { goalSec: 3600, appPercentScope: 'work_hours' as const, sundayRest: false };
 
 function day(dd: number, opts: { window?: boolean; workMin?: number; yt?: boolean } = {}): DayData {
   const { window = true, workMin = 120, yt = false } = opts;

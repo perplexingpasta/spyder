@@ -1,7 +1,7 @@
 // Daily report numbers (plan §10, P25–P27, P30). Everything is clipped to the local day.
 import { categorize, type ActivityCategory, type Rule } from './categorize';
 import { isIgnoredExe, type MatchType } from './defaults';
-import { addDays, dayStartFromKey } from './schedule';
+import { addDays, dayStartFromKey, isRestDay } from './schedule';
 import type { Settings } from './settings';
 import { tagOf, type AwayClassification, type AwayReason, type EndReason, type Kind, type SessionStatus, type Tag, type WorkWindow } from './types';
 
@@ -215,7 +215,7 @@ export function daySummary(
   date: string,
   data: DayData,
   rules: Rule[],
-  settings: Pick<Settings, 'goalSec' | 'appPercentScope'>,
+  settings: Pick<Settings, 'goalSec' | 'appPercentScope' | 'sundayRest'>,
 ): DaySummary {
   const d0 = dayStartFromKey(date);
   const d1 = addDays(d0, 1);
@@ -348,7 +348,7 @@ export function daySummary(
     effectiveSec,
     efficiency: ratedSec > 0 ? effectiveSec / ratedSec : null,
     goalSec: settings.goalSec,
-    goalMet: productiveSec >= settings.goalSec,
+    goalMet: productiveSec >= settings.goalSec || isRestDay(d0, settings.sundayRest),
     scope,
     apps,
     categoryTotals: {

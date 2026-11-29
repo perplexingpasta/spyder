@@ -138,7 +138,7 @@ Work time minus distraction time.
 _Avoid_: focus time, deep work
 
 **Daily goal**:
-The amount of productive time the user aims for each workday.
+The amount of productive time the user aims for each workday. On Sunday, a rest day, it counts as met whatever the productive time, unless that's turned off in Settings (P111).
 
 **Goal %**:
 Today's productive time as a percentage of the daily goal. It can pass 100.

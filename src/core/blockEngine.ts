@@ -2,7 +2,7 @@
 // length; each block runs for that length and the next one starts the moment it ends. Answers are
 // written by the host straight to the DB (they don't change the loop), so the engine only runs blocks,
 // the start reminder, the end of work hours and away hints.
-import { addDays, dateKey, inWork, minutesOfDay, startOfDay, workdayPct } from './schedule';
+import { addDays, dateKey, inWork, isRestDay, minutesOfDay, startOfDay, workdayPct } from './schedule';
 import type { Ctx, Effect, EngineError, EngineEvent, EngineState, Loop, ReduceResult, RunningBlock } from './types';
 
 export const HEARTBEAT_EVERY_MS = 15_000;
@@ -344,6 +344,8 @@ export interface WidgetVM {
   isDayOff: boolean;
   productiveTodaySec: number;
   goalSec: number;
+  /** Productive time reached the goal, or it's a rest day (P111). */
+  goalMet: boolean;
   isDistracted: boolean;
   pendingCount: number;
   /** Keep working would continue a loop cut at the end of work hours. */
@@ -369,6 +371,7 @@ export function widgetView(state: EngineState, ctx: Pick<Ctx, 'now' | 'window' |
     isDayOff: !win,
     productiveTodaySec: extras.productiveTodaySec,
     goalSec: extras.goalSec,
+    goalMet: extras.productiveTodaySec >= extras.goalSec || isRestDay(now, ctx.settings.sundayRest),
     isDistracted: extras.isDistracted,
     pendingCount: extras.pendingCount,
     canContinue: !b && !!state.cut && dateKey(state.cut.atMs) === dateKey(now),
