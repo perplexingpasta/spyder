@@ -217,3 +217,9 @@ _Avoid_: popup, dialog, notification
 **Dashboard**:
 The main window with the Today, Week, Month, Review, Rules and Settings pages.
 _Avoid_: app window, main screen
+
+### Data
+
+**Backup**:
+A copy of Spyder's data that it saves by itself, once a day and before a database update, in the data folder's `backups` folder (P112).
+_Avoid_: snapshot, export (an export is the user's own spreadsheet)

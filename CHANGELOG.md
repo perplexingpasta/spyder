@@ -7,6 +7,20 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-11-29: Plan backups, error logging and behaviour pages (P112, P113, ADR-0013)
+
+**What**
+- P112: Spyder will back up its data by itself, once a day and before each database update, keeping 14 daily and 5 pre-update copies in the data folder's `backups` folder. Restore is by written steps.
+- P113: unexpected errors will go to a log file in the data folder, and the app will keep running. Nothing pops up.
+- ADR-0013 (proposed): pages in `docs/behaviour/` will say how Spyder works now and win over the decision log, which keeps the why.
+- CONTEXT.md adds Backup. `docs/plans/reliability-and-docs.md` is the phased build plan.
+
+**Why**
+All history is one file with no backup, one error can stop the block loop for good with no trace, and current behaviour is spread over chains of amended decisions.
+
+**If you pull this**
+nothing special (docs only, no code yet)
+
 ## 2026-11-29: Sunday is a rest day (P111)
 
 **What**
