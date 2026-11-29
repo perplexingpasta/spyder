@@ -75,3 +75,21 @@ test('the old indigo Sleep default becomes beige; a picked colour stays (P106)',
   expect(run('#6c71c4')).toBe('#e8dcc4');
   expect(run('#123456')).toBe('#123456');
 });
+
+test('an update first saves a copy of the old data (P112)', async () => {
+  const dir = freshDataDir();
+  const db = new Db(join(dir, 'spyder.db'));
+  migrate(db, loadMigrationsFromDisk(join(ROOT, 'src/main/db/migrations')).filter((m) => m.version <= 2), T(9));
+  db.close();
+
+  const s = await launch({ dataDir: dir, now: '2026-11-24T12:00:00' });
+  try {
+    const copy = new Db(join(dir, 'backups', 'spyder-before-v2-2026-11-24.db'), { readOnly: true });
+    expect(copy.get('SELECT max(version) AS v FROM schema_migrations')).toEqual({ v: 2 });
+    copy.close();
+    // The live file was updated past v2.
+    expect((s.db().prepare('SELECT max(version) AS v FROM schema_migrations').get() as { v: number }).v).toBeGreaterThan(2);
+  } finally {
+    await s.close();
+  }
+});

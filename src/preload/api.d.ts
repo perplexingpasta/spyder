@@ -86,6 +86,8 @@ export interface DebugApi {
   tick(): Promise<void>;
   /** P113: the next `n` engine ticks throw, to show the loop survives an error. */
   failTicks(n: number): Promise<void>;
+  /** Runs the daily backup check now (P112) and returns the files in the backups folder. */
+  backupCheck(): Promise<string[]>;
   simulateIdle(lastInputMs: number | null): Promise<void>;
   simulateSuspend(): Promise<void>;
   simulateResume(): Promise<void>;

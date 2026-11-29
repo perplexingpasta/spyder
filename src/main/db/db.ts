@@ -8,9 +8,10 @@ export type Row = Record<string, SqlValue>;
 export class Db {
   private readonly raw: DatabaseSync;
 
-  constructor(file: string) {
-    this.raw = new DatabaseSync(file);
-    this.raw.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000;');
+  /** `readOnly` opens a file to check it (a backup) without changing it, so no switch to WAL. */
+  constructor(file: string, opts: { readOnly?: boolean } = {}) {
+    this.raw = new DatabaseSync(file, { readOnly: opts.readOnly ?? false });
+    if (!opts.readOnly) this.raw.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000;');
   }
 
   exec(sql: string): void {

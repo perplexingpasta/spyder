@@ -1,12 +1,14 @@
 import { app, nativeTheme, Notification } from 'electron';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createClock, parseLocalIso } from '../core/clock';
+import { dateKey } from '../core/schedule';
 import { cleanSettings } from '../core/settings';
 import { Tracker } from './capture/tracker';
 import { rememberAppPath } from './appIcons';
 import { applyAutostart } from './autostart';
 import type { AppCtx } from './context';
+import { dailyBackup, preUpdateBackup } from './db/backup';
 import { Db } from './db/db';
 import { migrate } from './db/migrate';
 import { MIGRATIONS } from './db/migrations';
@@ -69,10 +71,17 @@ async function boot(): Promise<void> {
     realNow: Date.now,
   });
   const db = new Db(join(dataDir, 'spyder.db'));
+  // P112: a copy of the data before an update changes it, and one a day (checked every minute, since with Track from
+  // startup the app can run for days).
+  const backupsDir = join(dataDir, 'backups');
+  preUpdateBackup(db, MIGRATIONS, backupsDir, dateKey(clock.now()));
   migrate(db, MIGRATIONS, clock.now());
   // e2e: SPYDER_DEFAULTS (JSON) gives a fresh data dir its own first-run settings, e.g. Track from startup off.
   const firstRun = process.env.SPYDER_DEBUG === '1' && process.env.SPYDER_DEFAULTS ? cleanSettings(JSON.parse(process.env.SPYDER_DEFAULTS) as Record<string, unknown>) : {};
   seedDefaults(db, clock.now(), firstRun);
+  const backupCheck = () => dailyBackup(db, backupsDir, dateKey(clock.now()));
+  backupCheck();
+  const backupTimer = setInterval(backupCheck, 60_000);
 
   const ctx: AppCtx = {
     dataDir,
@@ -106,6 +115,7 @@ async function boot(): Promise<void> {
   const host = new EngineHost(ctx);
   let tracker: Tracker | null = null;
   app.on('will-quit', () => {
+    clearInterval(backupTimer);
     try {
       tracker?.stop();
       host.stop();
@@ -127,6 +137,10 @@ async function boot(): Promise<void> {
   addDebugHook('tick', () => host.dispatch({ type: 'TICK' }));
   addDebugHook('failTicks', (n: number) => {
     host.failTicks = n;
+  });
+  addDebugHook('backupCheck', () => {
+    backupCheck();
+    return readdirSync(backupsDir);
   });
   ctx.widget = createWidget(ctx);
   ctx.dashboard = createDashboard(ctx);

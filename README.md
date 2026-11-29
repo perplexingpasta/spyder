@@ -73,6 +73,16 @@ The installer is **not code-signed**, so Windows SmartScreen warns about it ("Wi
 
 **Shortcuts:** `Ctrl+Alt+S` shows or hides the widget (if it's behind your windows, it brings it back on top). The tray icon has everything else.
 
+### Backups and restore
+
+Spyder saves a copy of its data to the `backups` folder inside the data folder (`%APPDATA%\Spyder\backups`): once a day (`spyder-2026-11-29.db`) and before an update changes the data (`spyder-before-v12-2026-11-29.db`). It keeps the last 14 daily copies and the last 5 pre-update copies, and never touches any other file there. **Settings → System → Data folder → Open folder** takes you to the data folder.
+
+To restore a copy:
+1. Quit Spyder from the tray icon (closing the windows isn't enough).
+2. In the data folder, rename `spyder.db` to `spyder-broken.db`, and delete `spyder.db-wal` and `spyder.db-shm` if they're there.
+3. Copy the backup you want from `backups` into the data folder and rename the copy to `spyder.db`.
+4. Start Spyder. Anything recorded after that backup was made isn't in it.
+
 ## Commands
 
 | Command | What it does |

@@ -23,7 +23,7 @@ const methods = [
   'getGadget', 'addGadgetRow', 'editGadgetRow', 'clearTicked', 'gadgetImportList', 'importGadgetRows', 'minimizeGadget',
 ] as const;
 
-const debugNames = ['state', 'setNow', 'advance', 'setScale', 'tick', 'failTicks', 'simulateIdle', 'simulateSuspend',
+const debugNames = ['state', 'setNow', 'advance', 'setScale', 'tick', 'failTicks', 'backupCheck', 'simulateIdle', 'simulateSuspend',
   'simulateResume', 'simulateLock', 'simulateUnlock', 'injectActivity', 'trayInfo', 'trayClick', 'flush', 'killProbe', 'triggerHotkey', 'rememberAppPath'] as const;
 
 const api = {

@@ -7,6 +7,22 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-11-29: Automatic daily backups and a copy before each update (P112)
+
+**What**
+- Spyder saves a checked copy of its data to `backups\` in the data folder once a day (checked at launch and every minute, so a laptop that runs for days still gets one), and before a database update (migration) changes the data.
+- It keeps the newest 14 daily and 5 pre-update copies. It never deletes a file it didn't name, so `backup-before-blocks\` and anything else you put there stay.
+- The README has the restore steps (**Backups and restore**). There's no Restore button and no setting (P112).
+
+**Why**
+All history is one file, `spyder.db`, and git doesn't cover it. A bad update or a broken file now costs at most a day instead of everything.
+
+**If you pull this**
+- A new `backups\` folder in the data folder: about 1 MB per copy, up to 19 copies. Dev and e2e data dirs get one too.
+- `Db` takes `{ readOnly: true }` to open a file without changing it. `migrate.ts` exports `pendingVersions` and `schemaVersion`, and `migrate()` uses `pendingVersions`.
+- New debug hook `backupCheck()`: runs the daily check now and returns the files in `backups\`.
+- New e2e spec `tests/e2e/backup.spec.ts`, and one more test in `migration.spec.ts`.
+
 ## 2026-11-29: One error no longer stops the block loop (P113)
 
 **What**
