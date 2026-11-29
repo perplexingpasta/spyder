@@ -1,5 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { DEFAULT_RULES, DEFAULT_TITLE_PATTERNS } from '../../src/core/defaults';
 import { DEFAULT_SETTINGS } from '../../src/core/settings';
 import { launch, shot, type Launched } from './helpers';
@@ -24,6 +26,10 @@ test('widget and dashboard windows exist', async () => {
   const st = await s.debug.state();
   expect(st.dataDir).toBe(s.dataDir);
   expect(Number(String(st.nodeVersion).split('.')[0])).toBeGreaterThanOrEqual(22);
+});
+
+test('the log file records the start (P113)', () => {
+  expect(readFileSync(join(s.dataDir, 'logs', 'spyder.log'), 'utf8')).toMatch(/ INFO started /);
 });
 
 test('tray exists', async () => {

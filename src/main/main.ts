@@ -17,6 +17,7 @@ import { registerHotkey } from './hotkey';
 import { startIdle } from './idle';
 import { registerIpc } from './ipc';
 import { isAppUrl } from './paths';
+import { initLog, log } from './log';
 import { loadSettings } from './settings';
 import { applyTheme } from './theme';
 import { createTray } from './tray';
@@ -32,6 +33,18 @@ const dataDir = process.env.SPYDER_DATA_DIR ?? join(app.getPath('appData'), 'Spy
 mkdirSync(dataDir, { recursive: true });
 // Keep Chromium profile + single-instance lock inside the data dir so test instances are isolated.
 app.setPath('userData', join(dataDir, 'electron'));
+
+// P113: errors go to the log file and the app keeps running, instead of Electron's error dialog. Started before the
+// database opens, so a failing migration leaves a trace too.
+initLog(join(dataDir, 'logs'));
+process.on('uncaughtException', (e) => log.error('uncaught exception', e));
+process.on('unhandledRejection', (e) => log.error('unhandled rejection', e));
+app.on('render-process-gone', (_e, wc, d) => {
+  if (d.reason !== 'clean-exit') log.error(`window ${wc.getURL().split('#')[1] ?? '?'} gone: ${d.reason} (exit ${d.exitCode})`);
+});
+app.on('child-process-gone', (_e, d) => {
+  if (d.reason !== 'clean-exit') log.error(`${d.type} process ${d.name ?? ''} gone: ${d.reason} (exit ${d.exitCode})`);
+});
 
 // Every window shows only Spyder's own page: no pop-ups, no navigating away, no web views.
 app.on('web-contents-created', (_e, wc) => {
@@ -49,7 +62,7 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 async function boot(): Promise<void> {
-  console.log(`[spyder] node ${process.versions.node}, electron ${process.versions.electron}, data ${dataDir}`);
+  log.info(`started ${app.getVersion()}, node ${process.versions.node}, electron ${process.versions.electron}, data ${dataDir}`);
   const clock = createClock({
     origin: parseLocalIso(process.env.SPYDER_NOW),
     scale: Number(process.env.SPYDER_CLOCK_SCALE ?? 1),
@@ -133,6 +146,6 @@ async function boot(): Promise<void> {
   });
   addDebugHook('killProbe', () => t.fg.kill());
   addDebugHook('rememberAppPath', (exe: string, path: string) => rememberAppPath(ctx.db, exe, path));
-  if (!registerHotkey(ctx)) console.warn(`[spyder] hotkey ${ctx.settings.hotkey} is taken`);
-  if (!Notification.isSupported()) console.warn('[spyder] notifications not supported');
+  if (!registerHotkey(ctx)) log.warn(`hotkey ${ctx.settings.hotkey} is taken`);
+  if (!Notification.isSupported()) log.warn('notifications not supported');
 }

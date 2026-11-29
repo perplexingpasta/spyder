@@ -3,6 +3,7 @@
 import { utilityProcess, type UtilityProcess } from 'electron';
 import { basename, join } from 'node:path';
 import type { ProbeReply } from './foregroundProbe';
+import { log } from '../log';
 
 export interface Foreground {
   exe: string;
@@ -41,12 +42,12 @@ export class ForegroundClient {
     this.restarts = this.restarts.filter((t) => now - t < WINDOW_MS);
     if (this.restarts.length >= MAX_RESTARTS) {
       this.available = false;
-      console.error(`[spyder] foreground probe keeps crashing (exit ${code}); capture disabled`);
+      log.error(`foreground probe keeps crashing (exit ${code}); capture disabled`);
       return;
     }
     const delay = 1000 * 2 ** this.restarts.length;
     this.restarts.push(now);
-    console.warn(`[spyder] foreground probe exited (${code}); restarting in ${delay / 1000}s`);
+    log.warn(`foreground probe exited (${code}); restarting in ${delay / 1000}s`);
     this.restartTimer = setTimeout(() => this.start(), delay);
   }
 

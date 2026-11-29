@@ -5,6 +5,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
+import { log } from '../log';
 
 export interface OmniboxRead {
   hwnd: number;
@@ -35,7 +36,7 @@ export class ChromeUrlClient {
     const exe = helperPath();
     if (!existsSync(exe)) {
       this.available = false;
-      console.warn(`[spyder] ${exe} missing (run npm run build:helper); Chrome domains disabled`);
+      log.warn(`${exe} missing (run npm run build:helper); Chrome domains disabled`);
       return;
     }
     const p = spawn(exe, [], { windowsHide: true });
@@ -54,7 +55,7 @@ export class ChromeUrlClient {
       }
       this.settle(r);
     });
-    p.on('error', (e) => console.warn('[spyder] UrlHelper error', e.message));
+    p.on('error', (e) => log.warn('UrlHelper error', e));
     p.on('exit', (code) => {
       if (this.proc !== p) return;
       this.proc = null;
@@ -64,7 +65,7 @@ export class ChromeUrlClient {
       this.restarts = this.restarts.filter((t) => now - t < WINDOW_MS);
       if (this.restarts.length >= MAX_RESTARTS) {
         this.available = false;
-        console.error(`[spyder] UrlHelper keeps exiting (${code}); Chrome domains disabled`);
+        log.error(`UrlHelper keeps exiting (${code}); Chrome domains disabled`);
         return;
       }
       this.restarts.push(now);

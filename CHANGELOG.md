@@ -7,6 +7,20 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-11-29: Errors are written to a log file (P113)
+
+**What**
+- Spyder keeps a log at `logs\spyder.log` in the data folder: one line at start, warnings (a missing helper, a restarting probe) and every unexpected error, with its stack.
+- An error thrown by an IPC handler, an uncaught exception or rejection, and a window or helper process that dies are all logged. The app carries on, with no error dialog.
+- The same message within 60 s is written once, then counted (`(repeated N times)`). A log over 1 MB at launch becomes `spyder.old.log`.
+
+**Why**
+Errors only went to the console, which nobody sees in the installed app, so a problem on the real laptop left no trace.
+
+**If you pull this**
+- A new `logs\` folder in the data folder (dev and e2e data dirs too).
+- `src/main` logs through `log` from `src/main/log.ts` instead of `console.*`.
+
 ## 2026-11-29: Plan backups, error logging and behaviour pages (P112, P113, ADR-0013)
 
 **What**

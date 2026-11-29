@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { GADGET_DEFAULT, GADGET_MIN } from '../core/gadget';
 import { helperPath } from './capture/chromeUrl';
 import type { AppCtx } from './context';
+import { log } from './log';
 import { rendererUrl } from './paths';
 import { saveSettings } from './settings';
 import { applyStyleTo, titleBarOverlay } from './theme';
@@ -162,7 +163,7 @@ function takeForeground(win: BrowserWindow): void {
   const exe = helperPath();
   if (process.platform !== 'win32' || !existsSync(exe)) return;
   const hwnd = win.getNativeWindowHandle().readBigUInt64LE().toString();
-  spawn(exe, ['focus', hwnd], { windowsHide: true }).on('error', (e) => console.warn('[spyder] focus helper', e.message));
+  spawn(exe, ['focus', hwnd], { windowsHide: true }).on('error', (e) => log.warn('focus helper', e));
 }
 
 export function hidePrompt(ctx: AppCtx): void {
@@ -242,7 +243,7 @@ function helper(win: BrowserWindow, mode: 'back' | 'desktop', done?: (code: numb
   if (process.platform !== 'win32' || !existsSync(exe) || win.isDestroyed()) return done?.(null);
   const hwnd = win.getNativeWindowHandle().readBigUInt64LE().toString();
   spawn(exe, [mode, hwnd], { windowsHide: true })
-    .on('error', (e) => console.warn(`[spyder] ${mode} helper`, e.message))
+    .on('error', (e) => log.warn(`${mode} helper`, e))
     .on('exit', (code) => done?.(code));
 }
 

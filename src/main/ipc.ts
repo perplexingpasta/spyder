@@ -21,6 +21,7 @@ import { dateKey } from '../core/schedule';
 import { loadSettings, saveSettings } from './settings';
 import { BlockEditor } from './blockEdit';
 import { applyStyle, applyTheme } from './theme';
+import { log } from './log';
 import { isAppUrl } from './paths';
 import { applyGadget, hideWidget, minimizeGadget, minimizeWidget, openDashboard, resizePrompt, showWidget } from './windows';
 import * as gadget from './gadget';
@@ -39,7 +40,17 @@ export function registerIpc(ctx: AppCtx, host: EngineHost, hooks: IpcHooks): voi
   const h = (method: string, fn: (...args: never[]) => unknown) =>
     ipcMain.handle(`spyder:${method}`, (e, ...args: unknown[]) => {
       if (!isAppUrl(e.senderFrame?.url)) throw new Error('IPC from a page that is not Spyder');
-      return (fn as (...a: unknown[]) => unknown)(...args);
+      // P113: expected failures come back as EngineError values, so a throw here is a bug: log it, and the page still gets the rejection.
+      const fail = (err: unknown) => {
+        log.error(`ipc ${method}`, err);
+        throw err;
+      };
+      try {
+        const out = (fn as (...a: unknown[]) => unknown)(...args);
+        return out instanceof Promise ? out.catch(fail) : out;
+      } catch (err) {
+        return fail(err);
+      }
     });
   /** Workbooks this run exported: the only paths showInFolder will reveal. */
   const exported = new Set<string>();
