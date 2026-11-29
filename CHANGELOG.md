@@ -7,6 +7,19 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-11-29: Fast tests for block edits, storage, reports and migrations
+
+**What**
+- Nothing changes for the user. The code that changes or adds up your data now has Vitest tests that run in about a second: block edits (delete, merge, unmerge, merge repeats, fill, tag, rate, undo), storage (effects, answers, pending blocks, heartbeat), reports (a day's numbers, reviews, the streak with Sunday rest) and migrations.
+- A test now fails if a new `.sql` migration is never added to `migrations/index.ts`, and every older version is checked to upgrade cleanly.
+
+**Why**
+These were tested only through the slow end-to-end run, so a mistake that could damage data was found minutes later, if at all.
+
+**If you pull this**
+- New `src/main/testkit.ts`: `freshDb()`, `block()`, `fakeApp()`, `fakeHost()` / `asHost()` and `T()` for tests of main-process data code.
+- `npm run test:cov` now also measures `src/main/db`, `blockEdit.ts`, `report.ts`, `reflect.ts`, `gadget.ts` and `log.ts`.
+
 ## 2026-11-29: Automatic daily backups and a copy before each update (P112)
 
 **What**
