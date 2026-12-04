@@ -1,6 +1,6 @@
 # Behaviour pages
 
-Up to date with: P116
+Up to date with: P117
 
 These pages say how Spyder behaves **now**, one page per area (ADR-0013). Each fact ends with the decisions it comes from, e.g. `(P59, P76)`.
 
@@ -43,9 +43,10 @@ Decisions whose content no longer holds anywhere, each with what replaced it. A 
 - P32 → P59: Start outside work hours runs until Stop instead of extending the day.
 - P33 → P61, P76: away doesn't cross days; sleep and shutdowns are handled by the loop rules.
 - P34 → P58: no timed sessions.
-- P37 → P60, P96: leftovers are unanswered work blocks; a review completes once.
+- P37 → P60, P117: leftovers are unanswered work blocks; a review isn't completed.
 - P45 → P55: Today is core first.
 - P47 → P49, P63: P49's content-sized cells replaced the fixed slots, and the bar has no block label to wrap.
 - P48 → P58: no check-in clock.
 - P51 → P58: no check-ins.
 - P54 → P64, P73: a merge keeps the earliest block, and only neighbours merge.
+- P96 → P117: there's no Complete review, so no Reviewed chip.

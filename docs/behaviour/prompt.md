@@ -1,6 +1,6 @@
 # The prompt
 
-Up to date with: P116
+Up to date with: P117
 
 The small window that asks questions. Its wording comes from `src/core/promptView.ts`. It shows one card at a time, never closes by itself, and time keeps running while it's open (P22). The look is in `design/DESIGN.md` and [look.md](look.md).
 

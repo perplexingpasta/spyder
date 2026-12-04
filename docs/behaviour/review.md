@@ -1,12 +1,11 @@
 # Review
 
-Up to date with: P116
+Up to date with: P117
 
 The end-of-day page. It opens by itself at the end of work hours, and on the first start of a new day with Track from startup (P62, P76). The top bar's date arrows reach any past day (P52).
 
-## Completing a review
-- `Complete review` in the top bar stays disabled while leftovers remain (P24, P60).
-- Once complete, the top bar shows only `✓ Reviewed at 17:32`. There's no second completion, and later edits still refresh the stored numbers (P52, P96).
+## Top bar
+- Only the title and the date arrows. There's no `Complete review`: a review is never marked complete (P117).
 - The sidebar shows a badge while today has leftovers (P60).
 
 ## Left column

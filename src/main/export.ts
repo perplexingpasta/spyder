@@ -275,15 +275,7 @@ export function buildSheets(db: Db, from: string, to: string, nowMs: number, set
   };
 
   // ---- Reviews -----------------------------------------------------------------------
-  const reviewDates = db.all<{ date: string; completed_ms: number | null }>(
-    `SELECT d.date, r.completed_ms FROM
-       (SELECT date FROM reviews WHERE date >= ? AND date <= ? UNION SELECT date FROM review_items WHERE date >= ? AND date <= ?) d
-       LEFT JOIN reviews r ON r.date = d.date ORDER BY d.date`,
-    from,
-    to,
-    from,
-    to,
-  );
+  const reviewDates = db.all<{ date: string }>('SELECT DISTINCT date FROM review_items WHERE date >= ? AND date <= ? ORDER BY date', from, to);
   const items = db.all<{ date: string; kind: string; text: string }>(
     'SELECT date, kind, text FROM review_items WHERE date >= ? AND date <= ? ORDER BY date, sort, created_ms',
     from,
@@ -298,11 +290,10 @@ export function buildSheets(db: Db, from: string, to: string, nowMs: number, set
     name: 'Reviews',
     columns: [
       col('Date', 'date'),
-      col('Completed', 'datetime'),
       col('Wins', 'text', 60),
       col('Improvements', 'text', 60),
     ],
-    rows: reviewDates.map((r) => [r.date, r.completed_ms, joined(r.date, 'win'), joined(r.date, 'improve')]),
+    rows: reviewDates.map((r) => [r.date, joined(r.date, 'win'), joined(r.date, 'improve')]),
   };
 
   // ---- KPIs (date × KPI) -------------------------------------------------------------

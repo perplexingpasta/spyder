@@ -19,11 +19,6 @@ export function Review({ date, onDate, onChanged }: { date?: string; onDate: (d:
     onChanged();
   };
   if (!vm) return <TopBar title="Review" />;
-  const blocked = vm.leftoverCount > 0;
-  const complete = async () => {
-    await window.spyder.completeReview(vm.date);
-    await refresh();
-  };
   return (
     <>
       <TopBar
@@ -31,22 +26,6 @@ export function Review({ date, onDate, onChanged }: { date?: string; onDate: (d:
         date={vm.date}
         today={vm.today}
         onDate={onDate}
-        actions={
-          <>
-            {/* P96: once complete, the chip replaces the button; there's no "Update review". */}
-            {vm.completedMs !== null ? (
-              <span data-testid="reviewed-chip" className="flex h-7 items-center gap-1.5 rounded-control bg-green/12 px-2.5 text-[12px] font-medium text-green">
-                ✓ Reviewed at {fmtTime(vm.completedMs)}
-              </span>
-            ) : (
-              <span title={blocked ? `Account for ${vm.leftoverCount} leftover item${vm.leftoverCount > 1 ? 's' : ''} first` : undefined}>
-                <Btn variant="primary" data-testid="complete-review" disabled={blocked} onClick={() => void complete()}>
-                  Complete review
-                </Btn>
-              </span>
-            )}
-          </>
-        }
       />
       <div className="grid flex-1 grid-cols-12 gap-4 overflow-y-auto p-6" data-testid="review">
         <div className="col-span-7 flex min-w-0 flex-col gap-4">

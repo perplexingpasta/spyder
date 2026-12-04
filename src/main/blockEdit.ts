@@ -9,7 +9,7 @@ import type { AppCtx } from './context';
 import type { Db, Row } from './db/db';
 import { BREAK_NAME, insertEndedBlock } from './db/repo';
 import type { EngineHost } from './engineHost';
-import { refreshReview, summaryFor } from './report';
+import { summaryFor } from './report';
 
 export type EditResult = { ok: true; undoId: string; message: string } | EngineError;
 
@@ -20,7 +20,6 @@ interface Undo {
   /** Segment → block links before a merge. */
   segments: { id: string; session_id: string }[];
   flags: { id: string; session_id: string | null }[];
-  dates: string[];
   /** P86: merge records this edit made (dropped on Undo) or removed (put back on Undo). */
   madeMerges?: string[];
   removedMerge?: MergeRecord;
@@ -72,7 +71,6 @@ export class BlockEditor {
 
   private finish(u: Undo, message: string): EditResult {
     this.last = u;
-    for (const d of u.dates) refreshReview(this.db, d, this.app.clock.now(), this.app.settings);
     this.host.dataChanged();
     return { ok: true, undoId: u.id, message };
   }
@@ -83,7 +81,7 @@ export class BlockEditor {
     if (!Array.isArray(rows)) return rows;
     this.db.run(`UPDATE sessions SET deleted_ms = ? WHERE id IN (${marks(rows.length)})`, this.app.clock.now(), ...rows.map((r) => r.id));
     const message = rows.length === 1 ? `Deleted “${answerOf(rows[0])}”` : `Deleted ${rows.length} blocks`;
-    return this.finish({ id: randomUUID(), blocks: rows, segments: [], flags: [], dates: [...new Set(rows.map((r) => dateKey(r.started_ms as number)))] }, message);
+    return this.finish({ id: randomUUID(), blocks: rows, segments: [], flags: [] }, message);
   }
 
   /**
@@ -109,7 +107,7 @@ export class BlockEditor {
     insertEndedBlock(this.db, { id, segmentId: randomUUID(), startMs, endMs, tag, name: text, createdMs: now });
     // Undo hides the new block again, so its time is untracked as before.
     const row = { ...this.db.get('SELECT * FROM sessions WHERE id = ?', id)!, deleted_ms: now };
-    return this.finish({ id: randomUUID(), blocks: [row], segments: [], flags: [], dates: [dateKey(startMs)] }, `Accounted for “${text ?? TAG_LABEL[tag]}”`);
+    return this.finish({ id: randomUUID(), blocks: [row], segments: [], flags: [] }, `Accounted for “${text ?? TAG_LABEL[tag]}”`);
   }
 
   /** The day's log, as Today shows it. */
@@ -133,7 +131,7 @@ export class BlockEditor {
     if (tag === 'work' && text === null) return invalid('Say what you did');
     const name = text ?? BREAK_NAME;
     const { mergeId, ...moved } = this.db.transaction(() => this.combine(rows, name));
-    return this.finish({ id: randomUUID(), blocks: rows, ...moved, dates: [date], madeMerges: [mergeId] }, `Merged ${rows.length} blocks into “${text ?? TAG_LABEL[tag]}”`);
+    return this.finish({ id: randomUUID(), blocks: rows, ...moved, madeMerges: [mergeId] }, `Merged ${rows.length} blocks into “${text ?? TAG_LABEL[tag]}”`);
   }
 
   /** P73: every run of neighbouring blocks with the same tag and answer on `date` becomes one block; one Undo. */
@@ -142,7 +140,7 @@ export class BlockEditor {
     const bad = runs.find((r) => !Array.isArray(r));
     if (bad) return bad as EngineError;
     if (!runs.length) return invalid('No neighbouring blocks share an answer');
-    const u: Undo = { id: randomUUID(), blocks: [], segments: [], flags: [], dates: [date], madeMerges: [] };
+    const u: Undo = { id: randomUUID(), blocks: [], segments: [], flags: [], madeMerges: [] };
     this.db.transaction(() => {
       for (const rows of runs as Row[][]) {
         const moved = this.combine(rows, rows[0].name as string);
@@ -216,8 +214,7 @@ export class BlockEditor {
       this.put(before);
       this.db.run('DELETE FROM merges WHERE id = ?', rec.id);
     });
-    const dates = [...new Set(before.blocks.map((r) => dateKey(r.started_ms as number)))];
-    return this.finish({ id: randomUUID(), ...now, dates, removedMerge: rec }, `Unmerged “${answerOf(rows[0])}” into ${ids.length} blocks`);
+    return this.finish({ id: randomUUID(), ...now, removedMerge: rec }, `Unmerged “${answerOf(rows[0])}” into ${ids.length} blocks`);
   }
 
   /** Writes blocks and links back as a snapshot holds them; call inside a transaction. */
@@ -245,7 +242,7 @@ export class BlockEditor {
     }
     const as: Record<Tag, string> = { work: 'work', break: 'a break', gym: 'gym', food: 'food', game: 'game', sleep: 'sleep' };
     const message = rows.length === 1 ? `“${answerOf(rows[0])}” is now ${as[tag]}` : `Tagged ${rows.length} blocks ${TAG_LABEL[tag]}`;
-    return this.finish({ id: randomUUID(), blocks: rows, segments: [], flags: [], dates: [...new Set(rows.map((r) => dateKey(r.started_ms as number)))] }, message);
+    return this.finish({ id: randomUUID(), blocks: rows, segments: [], flags: [] }, message);
   }
 
   /** P75: rate work blocks 25, 50, 75 or 100%, or clear the rating (null). */
@@ -256,7 +253,7 @@ export class BlockEditor {
     this.db.run(`UPDATE sessions SET efficiency = ? WHERE id IN (${marks(rows.length)})`, efficiency, ...rows.map((r) => r.id));
     const what = efficiency === null ? 'not rated' : `${efficiency}% efficient`;
     const message = rows.length === 1 ? `“${answerOf(rows[0])}” is ${what}` : `${rows.length} blocks are ${what}`;
-    return this.finish({ id: randomUUID(), blocks: rows, segments: [], flags: [], dates: [...new Set(rows.map((r) => dateKey(r.started_ms as number)))] }, message);
+    return this.finish({ id: randomUUID(), blocks: rows, segments: [], flags: [] }, message);
   }
 
   /** Puts the last edit back exactly. Only the most recent edit can be undone. */
@@ -271,7 +268,6 @@ export class BlockEditor {
       const m = u.removedMerge;
       if (m) db.run('INSERT INTO merges (id, keep_id, created_ms, before) VALUES (?, ?, ?, ?)', m.id, m.keep_id, m.created_ms, m.before);
     });
-    for (const d of u.dates) refreshReview(db, d, this.app.clock.now(), this.app.settings);
     this.host.dataChanged();
     return { ok: true };
   }

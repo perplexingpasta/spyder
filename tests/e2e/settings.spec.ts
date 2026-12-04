@@ -55,7 +55,7 @@ test('settings apply live: block length, idle threshold, schedule', async () => 
     const row = s.db().prepare('SELECT enabled FROM schedule WHERE weekday = 2').get() as { enabled: number };
     expect(row.enabled).toBe(0);
     // The workday ending opens the review (E3), like at 17:00.
-    await expect(d.getByRole('button', { name: 'Complete review' })).toBeVisible();
+    await expect.poll(() => d.url()).toContain('#/dashboard/review');
     await d.evaluate(() => window.spyder.openDashboard('settings'));
     await expect(d.getByTestId('sched-2-enabled')).toHaveAttribute('aria-checked', 'false');
     await shot(d, 'settings-after');

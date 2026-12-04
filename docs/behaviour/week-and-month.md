@@ -1,6 +1,6 @@
 # Week and Month
 
-Up to date with: P116
+Up to date with: P117
 
 The Trends pages. Their charts' look is in `design/DESIGN.md` (P56).
 

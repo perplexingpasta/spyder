@@ -146,12 +146,10 @@ export function reviewVM(db: Db, date: string | undefined, nowMs: number, settin
   const today = dateKey(nowMs);
   const d = date ?? today;
   const summary = summaryFor(db, d, nowMs, settings);
-  const row = db.get<{ completed_ms: number | null }>('SELECT completed_ms FROM reviews WHERE date = ?', d);
   return {
     date: d,
     today,
     summary,
-    completedMs: row?.completed_ms ?? null,
     reflectedMs: reflectedMs(db, d),
     items: db.all<ReviewItem>('SELECT id, date, kind, text, sort FROM review_items WHERE date = ? ORDER BY sort, created_ms', d),
     kpis: listKpis(db).filter((k) => !k.archived),
@@ -207,30 +205,4 @@ export function setWorkout(db: Db, date: string, field: WorkoutField, value: num
     db.run('DELETE FROM workout WHERE date = ? AND bodyweight IS NULL AND distance IS NULL', date);
   });
   return v;
-}
-
-/** P52: after an edit, a completed review's snapshot numbers follow the day (completion time unchanged). */
-export function refreshReview(db: Db, date: string, nowMs: number, settings: Settings): void {
-  if (!db.get('SELECT 1 AS x FROM reviews WHERE date = ? AND completed_ms IS NOT NULL', date)) return;
-  const s = summaryFor(db, date, nowMs, settings);
-  db.run(
-    'UPDATE reviews SET productive_sec = ?, work_sec = ?, scheduled_sec = ?, goal_sec = ?, goal_met = ?, score = ? WHERE date = ?',
-    s.productiveSec, s.workSec, s.scheduledSec, s.goalSec, s.goalMet ? 1 : 0, s.score, date,
-  );
-}
-
-/** Writes the `reviews` snapshot. Refused while leftovers remain. */
-export function completeReview(db: Db, date: string, nowMs: number, settings: Settings): { ok: true } | { error: 'leftovers'; count: number } {
-  const s = summaryFor(db, date, nowMs, settings);
-  const count = leftovers(s);
-  if (count > 0) return { error: 'leftovers', count };
-  db.run(
-    `INSERT INTO reviews (date, completed_ms, productive_sec, work_sec, scheduled_sec, goal_sec, goal_met, score)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(date) DO UPDATE SET completed_ms = excluded.completed_ms, productive_sec = excluded.productive_sec,
-       work_sec = excluded.work_sec, scheduled_sec = excluded.scheduled_sec, goal_sec = excluded.goal_sec,
-       goal_met = excluded.goal_met, score = excluded.score`,
-    date, nowMs, s.productiveSec, s.workSec, s.scheduledSec, s.goalSec, s.goalMet ? 1 : 0, s.score,
-  );
-  return { ok: true };
 }

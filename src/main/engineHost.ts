@@ -17,7 +17,7 @@ import * as repo from './db/repo';
 import { log } from './log';
 import { toast } from './notify';
 import { listRows } from './gadget';
-import { listToAsk, refreshReview, summaryFor } from './report';
+import { listToAsk, summaryFor } from './report';
 import { answeredToday, lastDay, reflectDay, saveReflection, type ReflectDay } from './reflect';
 import { saveSettings, loadSettings } from './settings';
 import { setTrayTooltip } from './tray';
@@ -126,10 +126,7 @@ export class EngineHost {
       else if ('setDayOverride' in e) this.applyOverride(e.setDayOverride.date, e.setDayOverride.endMin, ctx);
       else if ('awayEnded' in e) this.awayLog.push(e.awayEnded);
       else if ('blockEnded' in e) this.productiveCache.atMs = Number.NaN;
-      else if ('db' in e && e.db === 'insertGapBlock') {
-        this.productiveCache.atMs = Number.NaN;
-        refreshReview(this.app.db, dateKey(e.row.startMs), ctx.now, this.app.settings);
-      }
+      else if ('db' in e && e.db === 'insertGapBlock') this.productiveCache.atMs = Number.NaN;
     }
     if (dbFx.length) this.pendingDirty = true;
     if (r.effects.length) this.saveHeartbeat();
@@ -195,10 +192,6 @@ export class EngineHost {
       clean.push({ id: a.id, answer: text, tag, ...(a.efficiency !== undefined && tag === 'work' && { efficiency: a.efficiency }) });
     }
     repo.writeAnswers(this.app.db, clean);
-    const dates = new Set(
-      clean.map((a) => dateKey(this.app.db.get<{ s: number }>('SELECT started_ms AS s FROM sessions WHERE id = ?', a.id)!.s)),
-    );
-    for (const d of dates) refreshReview(this.app.db, d, this.app.clock.now(), this.app.settings);
     this.dataChanged();
     return { ok: true };
   }

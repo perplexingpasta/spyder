@@ -1,6 +1,6 @@
 # Data and safety
 
-Up to date with: P116
+Up to date with: P117
 
 Where the user's data lives and how it's protected. Storage design is in ADR-0003, ADR-0004 and ADR-0011.
 

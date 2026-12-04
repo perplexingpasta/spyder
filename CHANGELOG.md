@@ -7,6 +7,19 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-04: No Complete review (P117)
+
+**What**
+- The Review page's top bar has no `Complete review` button and no `✓ Reviewed at HH:MM` chip any more. Leftovers, the day summary, wins, improvements, KPIs and Workout work as before.
+- The export's Reviews sheet has no `Completed` column; it lists the days with wins or improvements.
+
+**Why**
+The user asked to remove the feature completely.
+
+**If you pull this**
+- `window.spyder.completeReview`, `report.completeReview`, `report.refreshReview` and `ReviewVM.completedMs` are gone, and block-edit undo records no longer carry `dates`.
+- The `reviews` table stays in the database but nothing reads or writes it; `npm run seed` no longer fills it. No migration.
+
 ## 2026-12-04: Time asleep or off is asked about, not prefilled (P116)
 
 **What**

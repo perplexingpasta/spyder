@@ -12,8 +12,6 @@ import { loadMigrationsFromDisk } from '../src/main/db/loadFromDisk.ts';
 import { migrate } from '../src/main/db/migrate.ts';
 import * as repo from '../src/main/db/repo.ts';
 import { seedDefaults } from '../src/main/db/seedDefaults.ts';
-import { summaryFor } from '../src/main/report.ts';
-import { loadSettings } from '../src/main/settings.ts';
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -178,14 +176,6 @@ function seedDay(dayMs: number, isLast: boolean): void {
   const kg = r() < 0.8 ? Math.round((75 - (Math.floor(dayMs / 86_400_000) % 90) * 0.03 + r() * 0.6) * 100) / 100 : null;
   const km = r() < 0.5 ? Math.round((3 + r() * 7) * 100) / 100 : null;
   if (kg !== null || km !== null) db.run('INSERT OR REPLACE INTO workout (date, bodyweight, distance) VALUES (?, ?, ?)', key, kg, km);
-  if (!isLast) {
-    const s = summaryFor(db, key, end, loadSettings(db));
-    db.run(
-      `INSERT OR REPLACE INTO reviews (date, completed_ms, productive_sec, work_sec, scheduled_sec, goal_sec, goal_met, score)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      key, win.endMs + 12 * M, s.productiveSec, s.workSec, s.scheduledSec, s.goalSec, s.goalMet ? 1 : 0, s.score,
-    );
-  }
 }
 
 db.transaction(() => {

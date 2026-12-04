@@ -16,7 +16,7 @@ const methods = [
   'getSettings', 'setSettings', 'getWidget', 'start', 'stop', 'setBlockLength', 'dismissReminder', 'keepWorking',
   'answerBlocks', 'answerSuggestions', 'deleteBlocks', 'mergeBlocks', 'mergeRepeats', 'unmergeBlock', 'fillUntracked', 'tagBlocks', 'rateBlocks', 'undoEdit', 'getPrompt', 'saveReflection',
   'hideWidget', 'minimizeWidget', 'openDashboard', 'resizePrompt',
-  'getDay', 'saveRule', 'getReview', 'saveReviewItem', 'deleteReviewItem', 'completeReview', 'listKpis', 'saveKpi',
+  'getDay', 'saveRule', 'getReview', 'saveReviewItem', 'deleteReviewItem', 'listKpis', 'saveKpi',
   'setKpiValue', 'setWorkout', 'showWidget',
   'getRange', 'listToAsk', 'appIcons', 'listRules', 'deleteRule', 'listTitlePatterns', 'saveTitlePattern', 'deleteTitlePattern',
   'getSchedule', 'setSchedule', 'setDayOverride', 'openDataFolder', 'exportData', 'showInFolder',

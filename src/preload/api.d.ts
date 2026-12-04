@@ -170,7 +170,6 @@ export interface SpyderApi {
   getReview(date?: string): Promise<ReviewVM>;
   saveReviewItem(it: Omit<ReviewItem, 'id'> & { id?: string }): Promise<ReviewItem>;
   deleteReviewItem(id: string): Promise<void>;
-  completeReview(date: string): Promise<Ok | { error: 'leftovers'; count: number }>;
   listKpis(): Promise<Kpi[]>;
   saveKpi(k: { id?: string; name: string; unit?: string | null; archived?: boolean }): Promise<Kpi>;
   setKpiValue(date: string, kpiId: string, value: number | null): Promise<void>;

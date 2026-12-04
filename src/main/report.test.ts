@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
 import type { Db } from './db/db';
-import { insertActivity, saveSchedule, writeAnswers } from './db/repo';
-import { completeReview, currentStreak, refreshReview, summaryFor } from './report';
+import { insertActivity, saveSchedule } from './db/repo';
+import { currentStreak, summaryFor } from './report';
 import { block, freshDb, T } from './testkit';
 
 let db: Db;
@@ -32,28 +32,6 @@ describe('summaryFor', () => {
     expect(s.untrackedSec).toBe(40 * 60);
     expect(s.goalMet).toBe(false);
     expect(summaryFor(db, '2026-11-24', T(13), S({ goalSec: 95 * 60 })).goalMet).toBe(true);
-  });
-});
-
-describe('reviews (P24, P52)', () => {
-  it('completing is refused while a block is unanswered, then writes the snapshot', () => {
-    const a = block(db, { start: T(10), end: T(11) });
-    expect(completeReview(db, '2026-11-24', T(17, 30), S())).toEqual({ error: 'leftovers', count: 1 });
-    expect(db.get('SELECT count(*) AS n FROM reviews')).toEqual({ n: 0 });
-    writeAnswers(db, [{ id: a, answer: 'A', tag: 'work' }]);
-    expect(completeReview(db, '2026-11-24', T(17, 30), S())).toEqual({ ok: true });
-    expect(db.get('SELECT completed_ms, work_sec, productive_sec FROM reviews')).toEqual({ completed_ms: T(17, 30), work_sec: 3600, productive_sec: 3600 });
-  });
-
-  it('refreshReview updates a completed review only, and keeps its completion time', () => {
-    block(db, { start: T(10), end: T(11), answer: 'A' });
-    db.run("INSERT INTO reviews (date, completed_ms, productive_sec, work_sec, scheduled_sec, goal_sec, goal_met, score) VALUES ('2026-11-24', 5, 1, 1, 1, 1, 0, 0)");
-    db.run("INSERT INTO reviews (date, completed_ms, productive_sec, work_sec, scheduled_sec, goal_sec, goal_met, score) VALUES ('2026-11-23', NULL, 1, 1, 1, 1, 0, 0)");
-    block(db, { start: T(10, 0, 23), end: T(11, 0, 23), answer: 'B' });
-    refreshReview(db, '2026-11-24', T(17, 30), S());
-    refreshReview(db, '2026-11-23', T(17, 30), S());
-    expect(db.get("SELECT completed_ms, work_sec FROM reviews WHERE date = '2026-11-24'")).toEqual({ completed_ms: 5, work_sec: 3600 });
-    expect(db.get("SELECT completed_ms, work_sec FROM reviews WHERE date = '2026-11-23'")).toEqual({ completed_ms: null, work_sec: 1 });
   });
 });
 

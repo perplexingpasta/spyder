@@ -1,13 +1,12 @@
 # Editing blocks
 
-Up to date with: P116
+Up to date with: P117
 
 Fixing the record after the fact, in Today's block log, on any day (the top bar's date arrows reach past days) (P52, P64). How the log looks is in [today.md](today.md).
 
 ## Rules for every edit
 - The running block can't be edited until it ends. Its dropdowns are disabled (P64).
 - Edits apply at once, with no confirm dialog. A toast at the bottom offers `Undo` for about 8 s. Undo covers only the latest edit, once (P52).
-- If the day's review is already complete, its numbers refresh after an edit. The completion time stays the first one (P52, P96).
 
 ## One block
 - **Re-answer:** the ✎ icon (`Change the answer`) opens the answer inline. `Save` (or Enter) keeps the block's tag, unless the answer is a tag keyword, which sets its tag; a `→ <tag>` hint shows by Save while it is (P64, P66, P114).

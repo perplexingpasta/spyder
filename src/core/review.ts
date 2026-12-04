@@ -32,7 +32,6 @@ export interface ReviewVM {
   date: string;
   today: string;
   summary: DaySummary;
-  completedMs: number | null;
   /** P98: when the midnight card was saved or skipped for this day. */
   reflectedMs: number | null;
   items: ReviewItem[];

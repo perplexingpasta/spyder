@@ -1,8 +1,8 @@
-// Phase 5: the end-of-day review opens at 17:00, gates on leftovers, persists, and snapshots.
+// Phase 5: the end-of-day review opens at 17:00, lists leftovers and persists. There's no Complete review (P117).
 import { expect, test } from '@playwright/test';
 import { launch, shot } from './helpers';
 
-test('review opens at 17:00, gates on leftovers, persists and completes', async () => {
+test('review opens at 17:00, lists leftovers and persists', async () => {
   const s = await launch({ now: '2026-11-24T16:30:00' }); // Tuesday, work 10–17
   try {
     const d = s.dashboard;
@@ -13,11 +13,9 @@ test('review opens at 17:00, gates on leftovers, persists and completes', async 
     await expect.poll(() => d.url()).toContain('#/dashboard/review');
 
     // Leftovers: the blocks 16:30–16:45 and 16:45–17:00 aren't accounted for (P60).
-    const complete = d.getByTestId('complete-review');
     const left = d.getByTestId('leftover-block');
     await expect(left).toHaveCount(2);
     await expect(left.first()).toContainText('What did you do 16:30–16:45?');
-    await expect(complete).toBeDisabled();
     await expect(d.getByTestId('review-badge')).toHaveText('2');
     await shot(d, 'review-leftovers');
 
@@ -27,7 +25,6 @@ test('review opens at 17:00, gates on leftovers, persists and completes', async 
     await left.first().getByLabel('Answer').fill('break');
     await left.first().getByRole('button', { name: 'Save' }).click();
     await expect(d.getByTestId('all-accounted')).toBeVisible();
-    await expect(complete).toBeEnabled();
     const named = s.db().prepare('SELECT kind, name FROM sessions ORDER BY started_ms').all();
     expect(named).toEqual([
       { kind: 'open', name: 'Planning the week' },
@@ -98,16 +95,9 @@ test('review opens at 17:00, gates on leftovers, persists and completes', async 
     await d.getByTestId('kpi-edit').click();
     await expect(d.locator('[data-testid=kpi-input][data-kpi="Emails sent"]')).toHaveValue('14');
 
-    // Complete → reviews snapshot.
-    await complete.click();
-    await expect(d.getByTestId('reviewed-chip')).toContainText('Reviewed at 17:00');
-    await expect(complete).toHaveCount(0); // P96: no "Update review"
-    const row = s.db().prepare('SELECT * FROM reviews WHERE date = ?').get('2026-11-24') as Record<string, number>;
-    expect(row.completed_ms).toBeGreaterThan(0);
-    expect(row.work_sec).toBe(15 * 60);
-    expect(row.scheduled_sec).toBe(7 * 3600);
-    expect(row.goal_sec).toBe(18_000);
-    expect(row.goal_met).toBe(0);
+    // P117: no Complete review button and no Reviewed chip.
+    await expect(d.getByRole('button', { name: 'Complete review' })).toHaveCount(0);
+    await expect(d.getByText(/Reviewed at/)).toHaveCount(0);
     // P97: Productive against the goal is the Day summary's headline, red under the goal.
     const prod = d.getByTestId('review-productive');
     await expect(prod).toHaveText('15m/5h');
