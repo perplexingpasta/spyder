@@ -163,11 +163,12 @@ export function pendingBlocks(db: Db, fromMs: number, toMs: number): { id: strin
   );
 }
 
-/** The most recent work answer, for "Same as last". */
+/** The most recent answer of any tag, for "Same as last"; never a filled gap's preset answer (P118). */
 export function lastAnswer(db: Db): string | null {
   return (
     db.get<{ name: string }>(
-      `SELECT name FROM sessions WHERE kind = 'open' AND name IS NOT NULL AND deleted_ms IS NULL ORDER BY COALESCE(ended_ms, started_ms) DESC LIMIT 1`,
+      `SELECT name FROM sessions WHERE name IS NOT NULL AND name != ? AND deleted_ms IS NULL ORDER BY COALESCE(ended_ms, started_ms) DESC LIMIT 1`,
+      GAP_ANSWER,
     )?.name ?? null
   );
 }

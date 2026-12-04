@@ -3,7 +3,7 @@ import { initialState } from '../../core/blockEngine';
 import type { Effect } from '../../core/types';
 import { block, freshDb, T } from '../testkit';
 import type { Db } from './db';
-import { answerSuggestions, applyDbEffects, BREAK_NAME, loadHeartbeat, pendingBlocks, saveHeartbeat, writeAnswers } from './repo';
+import { answerSuggestions, applyDbEffects, BREAK_NAME, lastAnswer, loadHeartbeat, pendingBlocks, saveHeartbeat, writeAnswers } from './repo';
 
 type DbEffect = Extract<Effect, { db: string }>;
 let db: Db;
@@ -59,6 +59,20 @@ describe('answerSuggestions (P114)', () => {
     expect(answerSuggestions(db, 'w')).toEqual(['walk', 'Writing']);
     expect(answerSuggestions(db, 'G')).toEqual(['Gaming']);
     expect(answerSuggestions(db, 'comp')).toEqual([]);
+  });
+});
+
+describe('lastAnswer (P118)', () => {
+  it('is the latest answer of any tag, but never the asleep-or-off preset', () => {
+    block(db, { start: T(10), end: T(10, 15), answer: 'Writing' });
+    expect(lastAnswer(db)).toBe('Writing');
+    block(db, { start: T(10, 15), end: T(10, 30), tag: 'break', answer: 'walk' });
+    expect(lastAnswer(db)).toBe('walk');
+    block(db, { start: T(10, 30), end: T(10, 45), tag: 'game', answer: 'Gaming' });
+    expect(lastAnswer(db)).toBe('Gaming');
+    block(db, { start: T(10, 45), end: T(11), tag: 'break', answer: 'Computer asleep or off' });
+    block(db, { start: T(11), end: T(11, 15) });
+    expect(lastAnswer(db)).toBe('Gaming');
   });
 });
 

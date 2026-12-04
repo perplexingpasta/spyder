@@ -7,6 +7,17 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-04: Same as last follows every tag (P118)
+
+**What**
+- In the Block ended prompt, the `Same: …` button now shows your latest answer whatever its tag, a break, Gym, Food, Sleep or Game answer too, instead of only the latest work answer. It never offers `Computer asleep or off`.
+
+**Why**
+The user wants the button to repeat whatever they did last, work or not.
+
+**If you pull this**
+- nothing special
+
 ## 2026-12-04: No Complete review (P117)
 
 **What**

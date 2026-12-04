@@ -1,6 +1,6 @@
 # Visualizer
 
-Up to date with: P117
+Up to date with: P118
 
 A view-only page that shows today as a 24-hour star clock: 00 at the top, 12 at the bottom. It's the `Visualizer` item in the sidebar's Day group, after Review. It shows today only (P88).
 

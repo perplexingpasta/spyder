@@ -1,6 +1,6 @@
 # The prompt
 
-Up to date with: P117
+Up to date with: P118
 
 The small window that asks questions. Its wording comes from `src/core/promptView.ts`. It shows one card at a time, never closes by itself, and time keeps running while it's open (P22). The look is in `design/DESIGN.md` and [look.md](look.md).
 
@@ -15,7 +15,7 @@ In this order (P22, P98):
 - **Focus:** it takes keyboard focus when it appears or another block ends, even while you're typing in another app (`UrlHelper.exe focus`; without the helper, a plain focus) (P71).
 - **Hints** under each block: `Computer asleep or off` on a block over time asleep or off, `Away 12m` when away a minute or more, and the top apps used (P60, P61, P95, P116).
 - **The answer box** suggests earlier answers of every tag as you type, never `Computer asleep or off` (P60, P114).
-- **Buttons:** one `Save`; Enter saves too. `Same: <last answer>` reuses today's latest answer (P60, P114).
+- **Buttons:** one `Save`; Enter saves too. `Same: <last answer>` reuses the latest answer of any tag, a break too, never `Computer asleep or off` (P60, P114, P118).
 - **Tag keywords:** an answer that is exactly one of a tag's words in Settings → Tag keywords (ignoring case and spaces at the ends), or begins with a word ending in `*`, gets that tag, e.g. `walk` → Break, `gaming` → Game, `developing` → Break through `dev*`. An exact word wins over a `*` word (P115). Any other answer keeps the block's tag: a new block becomes Work, a filled gap stays Break or Sleep. The typed text is kept as the answer. While the answer is a keyword, `→ Break` (the tag and its colour) shows by Save ([settings.md](settings.md), P114).
 - Every block needs an answer (`Say what you did`), blocks over time asleep or off too (P114, P116).
 - **Several blocks:** `One answer for all` or `Each separately`. In Each separately, every block has its own box and tag hint. Blocks left empty stay for later (P60, P114).

@@ -105,6 +105,12 @@ test('1. start reminder → Start → each block ends with "what did you do?" �
   await p.getByTestId('account-save').click();
   await expect.poll(() => blocks(s!)[2]).toMatchObject({ kind: 'break', name: 'break' });
   expect(blocks(s)[3]).toMatchObject({ name: null, started_ms: t0 + 45 * MIN, ended_ms: null });
+
+  // Same as last offers the latest answer of any tag, a break too (P118).
+  await s.debug.advance(900);
+  await expect(p.getByTestId('account-same')).toHaveText('Same: break');
+  await p.getByTestId('account-same').click();
+  await expect.poll(() => blocks(s!)[3]).toMatchObject({ kind: 'break', name: 'break' });
 });
 
 test('2. missed blocks share one prompt: one answer for all, or each separately; away is a hint (P60, P61)', async () => {

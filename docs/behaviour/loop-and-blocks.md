@@ -1,6 +1,6 @@
 # The loop and blocks
 
-Up to date with: P117
+Up to date with: P118
 
 How time gets cut into blocks. Words follow `CONTEXT.md`. The prompt that asks about each block is in [prompt.md](prompt.md).
 
