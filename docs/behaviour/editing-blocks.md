@@ -1,6 +1,6 @@
 # Editing blocks
 
-Up to date with: P114
+Up to date with: P115
 
 Fixing the record after the fact, in Today's block log, on any day (the top bar's date arrows reach past days) (P52, P64). How the log looks is in [today.md](today.md).
 

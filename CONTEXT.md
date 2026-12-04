@@ -61,7 +61,7 @@ Whether a block is Work, Break, Gym, Food, Game or Sleep. Every block has exactl
 _Avoid_: kind, type, category (categories are for activity)
 
 **Tag keyword**:
-An answer that sets a block's tag by itself when it's saved, because the whole answer, ignoring case and surrounding spaces, is one of that tag's words (e.g. "walk" → Break). Each word belongs to one tag at most; Work has none. Any other answer leaves the block's tag as it was.
+An answer that sets a block's tag by itself when it's saved, because the whole answer, ignoring case and surrounding spaces, is one of that tag's words (e.g. "walk" → Break), or begins with a word ending in * (e.g. "dev*" → "developing" is Break). Each word belongs to one tag at most; Work has none. Any other answer leaves the block's tag as it was.
 _Avoid_: alias, shortcut, auto-tag rule (rules are for categories)
 
 **Work block**:

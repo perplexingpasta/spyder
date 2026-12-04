@@ -23,6 +23,25 @@ describe('keywordTag (P114)', () => {
   });
 });
 
+describe('* words (P115)', () => {
+  it('match any answer that begins with them', () => {
+    for (const a of ['dev', 'Developing', 'developed the export', '  DEV work']) expect(keywordTag(a, DEFAULT_TAG_KEYWORDS)).toBe('break');
+    expect(keywordTag('a dev task', DEFAULT_TAG_KEYWORDS)).toBeNull();
+    expect(keywordTag('de', DEFAULT_TAG_KEYWORDS)).toBeNull();
+  });
+
+  it('an exact word wins, then the longest beginning', () => {
+    const k = { ...DEFAULT_TAG_KEYWORDS, game: ['devil may cry', 'develop game*'] };
+    expect(keywordTag('Devil May Cry', k)).toBe('game');
+    expect(keywordTag('develop games all day', k)).toBe('game');
+    expect(keywordTag('developing', k)).toBe('break');
+  });
+
+  it('a bare * is dropped', () => {
+    expect(cleanTagKeywords({ break: ['*', ' ** ', 'dev*'] })?.break).toEqual(['dev*']);
+  });
+});
+
 describe('cleanTagKeywords (P114)', () => {
   it('keeps each word on one tag only, trims, drops junk', () => {
     expect(cleanTagKeywords({ break: [' walk ', 'Walk', '', 3], food: ['WALK', 'lunch'], gym: 'gym' })).toEqual({

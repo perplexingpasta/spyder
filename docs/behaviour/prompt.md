@@ -1,6 +1,6 @@
 # The prompt
 
-Up to date with: P114
+Up to date with: P115
 
 The small window that asks questions. Its wording comes from `src/core/promptView.ts`. It shows one card at a time, never closes by itself, and time keeps running while it's open (P22). The look is in `design/DESIGN.md` and [look.md](look.md).
 
@@ -16,7 +16,7 @@ In this order (P22, P98):
 - **Hints** under each block: `Computer asleep or off · a break until answered` on a filled gap (`… · sleep until answered` for a Sleep one), `Away 12m` when away a minute or more, and the top apps used (P60, P61, P95, P105).
 - **The answer box** suggests earlier answers of every tag as you type, never `Computer asleep or off` (P60, P114).
 - **Buttons:** one `Save`; Enter saves too. `Same: <last answer>` reuses today's latest answer (P60, P114).
-- **Tag keywords:** an answer that is exactly one of a tag's words in Settings → Tag keywords (ignoring case and spaces at the ends) gets that tag, e.g. `walk` → Break, `gaming` → Game. Any other answer keeps the block's tag: a new block becomes Work, a filled gap stays Break or Sleep. The typed text is kept as the answer. While the answer is a keyword, `→ Break` (the tag and its colour) shows by Save ([settings.md](settings.md), P114).
+- **Tag keywords:** an answer that is exactly one of a tag's words in Settings → Tag keywords (ignoring case and spaces at the ends), or begins with a word ending in `*`, gets that tag, e.g. `walk` → Break, `gaming` → Game, `developing` → Break through `dev*`. An exact word wins over a `*` word (P115). Any other answer keeps the block's tag: a new block becomes Work, a filled gap stays Break or Sleep. The typed text is kept as the answer. While the answer is a keyword, `→ Break` (the tag and its colour) shows by Save ([settings.md](settings.md), P114).
 - A work block needs an answer (`Say what you did`). A filled gap can be saved empty with One answer for all when every block is one: it keeps its tag and `Computer asleep or off` (P95, P105, P114).
 - **Several blocks:** `One answer for all` or `Each separately`. In Each separately, every block has its own box and tag hint. Blocks left empty stay for later (P60, P114).
 - **Efficiency** (only while the Efficiency setting is on): an optional `25% · 50% · 75% · 100%` picker under the answer. Clicking the picked one clears it. In Each separately every block has its own. It hides while the answer is a keyword, and a block that ends up a break or sleep isn't rated (P75, P108, P114).

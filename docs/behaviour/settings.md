@@ -1,6 +1,6 @@
 # Settings
 
-Up to date with: P114
+Up to date with: P115
 
 Every card and row of the Settings page, in order, with its key in `src/core/settings.ts`. There's one card per subject. The block length isn't here: it's beside Start in the sidebar (P59, P80).
 
@@ -29,7 +29,8 @@ A warning at the top says when the hotkey couldn't be registered.
 **Tag keywords** (`an answer that is one of these words gets that tag`) (P114)
 - `tagKeywords`: one row per tag, Break, Food, Gym, Sleep and Game, with its words as chips. × removes a word; the `Add a word` box adds one on Enter.
 - A word belongs to one tag at most: adding one that's taken says `“walk” is already a Break word`.
-- Starts with: Break suf, dsm, walk, break, brush teeth, pooptime, riddhi, call, went for a walk; Food dinner, breakfast, lunch, eating, dinner walk; Gym gym; Sleep asleep, sleep, sleeping, took a nap, naptime; Game game, gaming.
+- A word ending in `*` matches every answer that begins with it; the card says so above the rows (P115).
+- Starts with: Break suf, dsm, walk, break, brush teeth, pooptime, riddhi, call, went for a walk, dev* (P115); Food dinner, breakfast, lunch, eating, dinner walk; Gym gym; Sleep asleep, sleep, sleeping, took a nap, naptime; Game game, gaming.
 - How answers use them: [prompt.md](prompt.md).
 
 ## Right column

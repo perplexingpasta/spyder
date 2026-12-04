@@ -1,6 +1,6 @@
 # Look
 
-Up to date with: P114
+Up to date with: P115
 
 The user-facing choices about how Spyder looks. `design/DESIGN.md` owns the tokens, sizes and anatomy; this page only says what the user can change and what's fixed.
 

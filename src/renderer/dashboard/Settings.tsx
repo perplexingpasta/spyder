@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { appSlot } from '../../core/aggregate';
 import { DEFAULT_SETTINGS, type Settings as S } from '../../core/settings';
-import { KEYWORD_TAGS, keywordKey, keywordTag, type KeywordTag, type TagKeywords as Words } from '../../core/tagKeywords';
+import { KEYWORD_TAGS, keywordKey, wordOwner, type KeywordTag, type TagKeywords as Words } from '../../core/tagKeywords';
 import { TAG_LABEL } from '../../core/types';
 import type { ScheduleRow, SettingsVM } from '../../preload/api';
 import { Btn, inputCls } from '../ui/controls';
@@ -424,6 +424,7 @@ function AppColors({ picked, onChange }: { picked: Record<string, string>; onCha
 function TagKeywords({ words, onChange }: { words: Words; onChange: (w: Words) => void }) {
   return (
     <Card title="Tag keywords" right="an answer that is one of these words gets that tag">
+      <p className="mb-1 text-[11px] text-faint">End a word with * to match every answer that begins with it: dev* matches “developing”.</p>
       <div data-testid="tag-keywords">
         {KEYWORD_TAGS.map((tag) => (
           <KeywordRow key={tag} tag={tag} words={words} onChange={onChange} />
@@ -439,7 +440,7 @@ function KeywordRow({ tag, words, onChange }: { tag: KeywordTag; words: Words; o
   const add = () => {
     const w = text.trim().replace(/\s+/g, ' ');
     if (!w) return;
-    const owner = keywordTag(w, words);
+    const owner = wordOwner(w, words);
     if (owner) return setError(owner === tag ? `“${w}” is already here` : `“${w}” is already a ${TAG_LABEL[owner]} word`);
     onChange({ ...words, [tag]: [...words[tag], w] });
     setText('');

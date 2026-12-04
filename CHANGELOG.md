@@ -7,6 +7,18 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-04: Keywords that match the start of an answer: dev* is a break (P115)
+
+**What**
+- A tag keyword ending in `*` matches every answer that begins with it. `dev*` is now on the Break list, so "dev", "Developing Spyder" and "developed the export" are breaks. An exact keyword still wins over a `*` one.
+- Settings → Tag keywords explains the `*` above its rows.
+
+**Why**
+The user's development answers vary but are all breaks for them.
+
+**If you pull this**
+- Migration 014 adds `dev*` to the Break keywords of an install that already saved its lists (unless a tag has it).
+
 ## 2026-12-04: Tag keywords, one Save button and the Game tag (P114)
 
 **What**

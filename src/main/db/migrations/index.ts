@@ -12,6 +12,7 @@ import sleepBeige from './010_sleep_beige.sql?raw';
 import gadget from './011_gadget.sql?raw';
 import workout from './012_workout.sql?raw';
 import gameTag from './013_game_tag.sql?raw';
+import devKeyword from './014_dev_keyword.sql?raw';
 import type { Migration } from '../migrate';
 
 export const MIGRATIONS: Migration[] = [
@@ -28,4 +29,5 @@ export const MIGRATIONS: Migration[] = [
   { version: 11, sql: gadget },
   { version: 12, sql: workout },
   { version: 13, sql: gameTag },
+  { version: 14, sql: devKeyword },
 ];

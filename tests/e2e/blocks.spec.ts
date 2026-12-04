@@ -459,6 +459,8 @@ test('an answer that is a tag keyword sets its tag, keeping the typed text; the 
     ['Dinner Walk', { kind: 'break', tag: 'food', name: 'Dinner Walk' }],
     ['took a nap', { kind: 'break', tag: 'sleep', name: 'took a nap' }],
     ['walk to the shop', { kind: 'open', tag: null, name: 'walk to the shop' }],
+    // P115: "dev*" matches every answer that begins with "dev".
+    ['Developing Spyder', { kind: 'break', tag: null, name: 'Developing Spyder' }],
   ] as const) {
     await s.debug.advance(900);
     await p.getByLabel('Answer').fill(answer);
