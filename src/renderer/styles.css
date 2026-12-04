@@ -28,6 +28,8 @@
   /* P74: gym and food blocks; Settings can replace them the same way. */
   --color-gym: #e8853d;
   --color-food: #d9669b;
+  /* P114: game blocks; Settings can replace it the same way. */
+  --color-game: #e05252;
   /* P105: sleep blocks; Settings can replace it the same way. */
   --color-sleep: #e8dcc4;
 

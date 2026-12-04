@@ -37,12 +37,13 @@ interface Tip {
   lines: string[];
 }
 
-/** Each tag's colour (P67, P74, P105); work, gym, food and sleep follow Settings. */
+/** Each tag's colour (P67, P74, P105, P114); work, gym, food, game and sleep follow Settings. */
 export const TAG_COLOR: Record<Tag, string> = {
   work: 'var(--color-work)',
   break: 'var(--color-break)',
   gym: 'var(--color-gym)',
   food: 'var(--color-food)',
+  game: 'var(--color-game)',
   sleep: 'var(--color-sleep)',
 };
 

@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Rule } from '../../core/categorize';
 import type { ActivityRow } from '../../core/merge';
+import { GAP_ANSWER } from '../../core/blockEngine';
 import type { DayOverride } from '../../core/schedule';
 import type { TitlePattern } from '../../core/titlePatterns';
 import type { ScheduleRow } from '../../core/settings';
@@ -216,13 +217,14 @@ export function sessionRow(db: Db, id: string): { name: string | null; elapsed_s
   return db.get('SELECT name, elapsed_sec, planned_sec FROM sessions WHERE id = ?', id);
 }
 
-/** Earlier work answers starting with `prefix`, most recent first. */
+/** Earlier answers of any tag starting with `prefix`, most recent first; never a filled gap's preset answer (P114). */
 export function answerSuggestions(db: Db, prefix: string): string[] {
   return db
     .all<{ name: string }>(
-      `SELECT name FROM sessions WHERE name IS NOT NULL AND deleted_ms IS NULL AND name LIKE ? ESCAPE '\\' AND kind != 'break'
+      `SELECT name FROM sessions WHERE name IS NOT NULL AND deleted_ms IS NULL AND name LIKE ? ESCAPE '\\' AND name != ?
        GROUP BY name COLLATE NOCASE ORDER BY MAX(started_ms) DESC LIMIT 8`,
       `${prefix.replace(/[\\%_]/g, (c) => `\\${c}`)}%`,
+      GAP_ANSWER,
     )
     .map((r) => r.name);
 }

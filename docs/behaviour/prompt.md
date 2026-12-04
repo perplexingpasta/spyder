@@ -1,6 +1,6 @@
 # The prompt
 
-Up to date with: P113
+Up to date with: P114
 
 The small window that asks questions. Its wording comes from `src/core/promptView.ts`. It shows one card at a time, never closes by itself, and time keeps running while it's open (P22). The look is in `design/DESIGN.md` and [look.md](look.md).
 
@@ -14,11 +14,12 @@ In this order (P22, P98):
 - When a block ends, the prompt pops on top with no sound. Heading `Block ended`, title `What did you do 10:00–10:15?`. With several blocks, `3 blocks` and `What did you do in these 3 blocks?` (P60).
 - **Focus:** it takes keyboard focus when it appears or another block ends, even while you're typing in another app (`UrlHelper.exe focus`; without the helper, a plain focus) (P71).
 - **Hints** under each block: `Computer asleep or off · a break until answered` on a filled gap (`… · sleep until answered` for a Sleep one), `Away 12m` when away a minute or more, and the top apps used (P60, P61, P95, P105).
-- **The answer box** suggests earlier answers as you type (P60).
-- **Buttons:** `Save` makes a work block with the typed answer, which is required. `Break` makes a break and keeps any typed text. `Same: <last answer>` reuses today's latest answer (P60, P66).
-- **Sleep** shows only for Sleep gap blocks. It keeps the Sleep tag and saves typed text as the answer. With one answer for all, it shows only when every block is a Sleep gap (P105).
-- **Several blocks:** `One answer for all` or `Each separately`. In Each separately, every block has its own box and `Break` (and `Sleep`) toggle. Blocks left empty stay for later (P60, P66).
-- **Efficiency** (only while the Efficiency setting is on): an optional `25% · 50% · 75% · 100%` picker under the answer, for Save only. Clicking the picked one clears it. In Each separately every work block has its own (P75, P108).
+- **The answer box** suggests earlier answers of every tag as you type, never `Computer asleep or off` (P60, P114).
+- **Buttons:** one `Save`; Enter saves too. `Same: <last answer>` reuses today's latest answer (P60, P114).
+- **Tag keywords:** an answer that is exactly one of a tag's words in Settings → Tag keywords (ignoring case and spaces at the ends) gets that tag, e.g. `walk` → Break, `gaming` → Game. Any other answer keeps the block's tag: a new block becomes Work, a filled gap stays Break or Sleep. The typed text is kept as the answer. While the answer is a keyword, `→ Break` (the tag and its colour) shows by Save ([settings.md](settings.md), P114).
+- A work block needs an answer (`Say what you did`). A filled gap can be saved empty with One answer for all when every block is one: it keeps its tag and `Computer asleep or off` (P95, P105, P114).
+- **Several blocks:** `One answer for all` or `Each separately`. In Each separately, every block has its own box and tag hint. Blocks left empty stay for later (P60, P114).
+- **Efficiency** (only while the Efficiency setting is on): an optional `25% · 50% · 75% · 100%` picker under the answer. Clicking the picked one clears it. In Each separately every block has its own. It hides while the answer is a keyword, and a block that ends up a break or sleep isn't rated (P75, P108, P114).
 - `Keep working` at the top right shows when the end of work hours cut the loop (P62).
 - **How do these count?** Up to 3 apps or sites these blocks used that still want a category, each with Productive / Neutral / Distracting. It's optional: answering the block doesn't wait for it ([activity-and-rules.md](activity-and-rules.md), P70).
 - **Yesterday's improvements:** under a hairline at the bottom, `Your “How I'll improve” from yesterday` (or `from Friday`), one bullet each. They show until a block of today has your own answer (a filled gap's preset answer doesn't count), and not at all when that day has none. Long items wrap (P99, P101).

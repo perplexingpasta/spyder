@@ -1,6 +1,6 @@
 # Review
 
-Up to date with: P113
+Up to date with: P114
 
 The end-of-day page. It opens by itself at the end of work hours, and on the first start of a new day with Track from startup (P62, P76). The top bar's date arrows reach any past day (P52).
 
@@ -13,12 +13,12 @@ The end-of-day page. It opens by itself at the end of work hours, and on the fir
 - **Day summary** comes first (P97):
   - **Productive** stands alone as `5h 23m/6h` in 32 px bold: red under the goal, green at or over it, plain on a day off;
   - under it, one row of five: `Work`, `Day score`, `Efficiency` (hidden while Efficiency is off), `Break`, `Distracting` (P97, P108).
-- The **day split** donut: `Work`, `Break`, `Gym`, `Food`, `Sleep`, `Not accounted for` (ended work blocks with no answer), `Untracked` (within work hours only) (P68, P74, P105):
+- The **day split** donut: `Work`, `Break`, `Gym`, `Food`, `Game`, `Sleep`, `Not accounted for` (ended work blocks with no answer), `Untracked` (within work hours only) (P68, P74, P105, P114):
   - the running block counts as work;
   - empty slices are left out;
   - hovering a slice or legend row shows its share in the middle.
 - A small timeline of the day, with the app track but no names or legend. The App track switch doesn't change it (P77, P85).
-- **Leftover:** the day's ended work blocks with no answer. Each can be answered (Save or Break, keeping typed text) or deleted with `Delete block` (P50, P60, P66).
+- **Leftover:** the day's ended work blocks with no answer. Each can be answered with Save or Enter (Work, or a tag keyword's tag, with the `→ <tag>` hint) or deleted with `Delete block` (P50, P60, P66, P114).
 
 ## Right column
 - `Today's wins` and `How I'll improve` (P24, P100):

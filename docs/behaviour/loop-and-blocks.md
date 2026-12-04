@@ -1,6 +1,6 @@
 # The loop and blocks
 
-Up to date with: P113
+Up to date with: P114
 
 How time gets cut into blocks. Words follow `CONTEXT.md`. The prompt that asks about each block is in [prompt.md](prompt.md).
 
@@ -33,8 +33,8 @@ How time gets cut into blocks. Words follow `CONTEXT.md`. The prompt that asks a
 - Spyder never reminds you to take a break (P16).
 
 ## Tags
-- Every block has a tag: **Work**, **Break**, **Gym**, **Food** or **Sleep**. New blocks are Work (P66, P74, P105).
-- Break, Gym and Food count as break time, never work or the goal (P66, P74).
+- Every block has a tag: **Work**, **Break**, **Gym**, **Food**, **Game** or **Sleep**. New blocks are Work. An answer that is a tag keyword sets its tag when saved ([prompt.md](prompt.md), P66, P74, P105, P114).
+- Break, Gym, Food and Game count as break time, never work or the goal (P66, P74, P114).
 - Sleep counts as neither work nor break. It's left out of Work, Productive, Break, the stat rows and the Week and Month bars, it's never rated or merged with other tags, and it's never a leftover (P105).
 - A block with no answer of its own reads its tag (`Break`, `Gym`, …). A Work block with no answer is **not accounted for**: it counts as work time and is a review leftover (P60, P66, P74).
 - How tags are stored is in AGENTS.md → Invariants (`kind` and `tag` on `sessions`).

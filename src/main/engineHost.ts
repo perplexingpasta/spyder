@@ -9,6 +9,7 @@ import type { AskRow } from '../core/asks';
 import { accountView, improvesView, reflectView, reminderView, type ImprovesVM, type PendingBlock, type PromptVM } from '../core/promptView';
 import { addDays, dateKey, mergeOverride, minutesOfDay, startOfDay, workWindow, type DayOverride } from '../core/schedule';
 import type { ScheduleRow } from '../core/settings';
+import { keywordTag } from '../core/tagKeywords';
 import { isEfficiency, TAGS, tagOf, type Ctx, type Effect, type EngineError, type EngineEvent, type EngineState, type Tag } from '../core/types';
 import type { GadgetPayload, WidgetPayload } from '../preload/api';
 import type { AppCtx } from './context';
@@ -176,8 +177,10 @@ export class EngineHost {
   }
 
   /**
-   * Answers ended blocks (P60, P64, P66, P75): text, and optionally a tag and an efficiency; left out, a block keeps
-   * them. A work block needs text, a break doesn't. The running block has no answer yet. Used by the prompt, Today and the review.
+   * Answers ended blocks (P60, P64, P66, P75, P114): text, and optionally a tag and an efficiency; left out, a block
+   * keeps them. An answer that is a tag keyword sets that tag. A work block needs text, a break doesn't; a filled gap
+   * saved without text keeps its preset answer. Only work blocks keep a rating. The running block has no answer yet.
+   * Used by the prompt, Today and the review.
    */
   answer(answers: repo.BlockAnswer[]): Result {
     const clean: { id: string; answer: string | null; tag: Tag; efficiency?: repo.BlockAnswer['efficiency'] }[] = [];
@@ -187,12 +190,13 @@ export class EngineHost {
       const row = this.app.db.get<{ kind: string; tag: string | null; deleted_ms: number | null }>('SELECT kind, tag, deleted_ms FROM sessions WHERE id = ?', a.id);
       if (!row || row.deleted_ms !== null) return { error: 'invalid', message: 'No such block' };
       if (a.tag !== undefined && !TAGS.includes(a.tag)) return { error: 'invalid', message: 'No such tag' };
-      const tag: Tag = a.tag ?? tagOf(row);
       const text = a.answer?.trim() || null;
-      if (tag === 'work' && text === null) return { error: 'invalid', message: 'Say what you did, or pick Break' };
-      // P75: only work blocks are rated.
-      if (a.efficiency != null && (!isEfficiency(a.efficiency) || tag !== 'work')) return { error: 'invalid', message: 'Only a work block can be rated 25, 50, 75 or 100%' };
-      clean.push({ id: a.id, answer: text, tag, ...(a.efficiency !== undefined && { efficiency: a.efficiency }) });
+      const tag: Tag = keywordTag(text, this.app.settings.tagKeywords) ?? a.tag ?? tagOf(row);
+      if (tag === 'work' && text === null) return { error: 'invalid', message: 'Say what you did' };
+      // P75: only work blocks are rated; P114: a keyword that makes a break drops the rating.
+      if (a.efficiency != null && !isEfficiency(a.efficiency)) return { error: 'invalid', message: 'A rating is 25, 50, 75 or 100%' };
+      const answer = text ?? (this.gaps.has(a.id) ? GAP_ANSWER : null);
+      clean.push({ id: a.id, answer, tag, ...(a.efficiency !== undefined && tag === 'work' && { efficiency: a.efficiency }) });
     }
     repo.writeAnswers(this.app.db, clean);
     for (const a of clean) this.gaps.delete(a.id);

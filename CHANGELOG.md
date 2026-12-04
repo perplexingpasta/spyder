@@ -7,6 +7,24 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-04: Tag keywords, one Save button and the Game tag (P114)
+
+**What**
+- An answer that is exactly one of a tag's keywords (ignoring case) sets that tag when it's saved: `walk` → Break, `dinner walk` → Food, `gaming` → Game, `took a nap` → Sleep. Any other answer keeps the block's tag (new blocks are Work). The typed text stays the answer. This works in the prompt, Today's ✎ and `Answer…`, untracked spans and Review leftovers. Past blocks aren't re-tagged.
+- Settings has a **Tag keywords** card to add and remove each tag's words. A word belongs to one tag at most.
+- The `Break` button is gone from the prompt, Today and the Review, and so is the prompt's `Sleep` button: one `Save`, and Enter saves. While the answer is a keyword, `→ Break` (with the tag's colour) shows by Save and the Efficiency picker hides.
+- Answer suggestions now come from every past answer, breaks included, but never `Computer asleep or off`.
+- A new **Game** tag: break time like Gym and Food, red by default (Settings → Look → Game colour), with its own slice, legend entries, tag-dropdown entry and export Kind `game`.
+
+**Why**
+The user uses the same words for the same activities and wants the tag to follow without picking it, and wants their gaming time apart.
+
+**If you pull this**
+- Migration 013 rebuilds `sessions.tag` to allow `game` (a backup is taken first, P112).
+- New settings keys: `tagKeywords` (the starting lists are in `src/core/tagKeywords.ts`) and `gameColor` (`#e05252`).
+- e2e: the test ids `account-break`, `account-sleep`, `account-row-break`, `account-row-sleep`, `edit-break`, `panel-break` and `leftover-break` are gone; type a keyword such as `break` and Save instead. New ids: `tag-hint`, `tag-keywords`, `keywords-<tag>`, `keyword`, `keyword-add-<tag>`.
+- Error text `Say what you did, or pick Break` is now `Say what you did`.
+
 ## 2026-11-29: Behaviour pages say how Spyder works now (ADR-0013)
 
 **What**

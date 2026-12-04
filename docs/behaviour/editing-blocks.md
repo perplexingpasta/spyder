@@ -1,6 +1,6 @@
 # Editing blocks
 
-Up to date with: P113
+Up to date with: P114
 
 Fixing the record after the fact, in Today's block log, on any day (the top bar's date arrows reach past days) (P52, P64). How the log looks is in [today.md](today.md).
 
@@ -10,16 +10,16 @@ Fixing the record after the fact, in Today's block log, on any day (the top bar'
 - If the day's review is already complete, its numbers refresh after an edit. The completion time stays the first one (P52, P96).
 
 ## One block
-- **Re-answer:** the ✎ icon (`Change the answer`) opens the answer inline. `Save` keeps the block's tag; `Break` makes it a break and keeps the text (P64, P66).
-- **Tag:** each ended block has a tag dropdown: Work, Break, Gym, Food or Sleep (P66, P74, P105).
-  - Tagging a block Break, Gym or Food clears its rating (P75).
+- **Re-answer:** the ✎ icon (`Change the answer`) opens the answer inline. `Save` (or Enter) keeps the block's tag, unless the answer is a tag keyword, which sets its tag; a `→ <tag>` hint shows by Save while it is (P64, P66, P114).
+- **Tag:** each ended block has a tag dropdown: Work, Break, Gym, Food, Game or Sleep (P66, P74, P105, P114).
+  - Tagging a block Break, Gym, Food or Game clears its rating (P75).
   - Tagging it Work again drops the `Break` name, so a break with no answer of its own becomes not accounted for (P66).
 - **Rate:** each ended work block has an efficiency dropdown right of its duration. `—` means not rated, and an unrated block's cell is empty until its row is hovered. It's hidden while the Efficiency setting is off (P75, P102, P103, P108).
 - **Delete:** the 🗑 icon hides the block (a soft delete, so Undo is exact). Its time becomes **untracked**: not work, not a leftover, shown as a gap in the log and the timeline (P53, P64).
 
 ## Several blocks
 Tick blocks to get the selection bar: `3 selected`, `Tag…`, `Rate…` (work blocks only, Efficiency on), `Answer…`, `Merge…`, `Delete`, `Clear` (P64, P66, P75).
-- `Answer…` gives every selected block one answer. Save keeps each block's tag; Break makes them breaks (P64, P66).
+- `Answer…` gives every selected block one answer. Save keeps each block's tag, or sets a keyword's tag (P64, P66, P114).
 
 ## Merge
 - `Merge…` joins ticked neighbouring blocks into one longer block with one answer. It keeps the earliest block and gains the others' time (P64).
@@ -42,5 +42,5 @@ Tick blocks to get the selection bar: `3 selected`, `Tag…`, `Rate…` (work bl
 - When its blocks are rated differently, its efficiency shows the time-weighted mean of the rated ones (`67%`), and picking a rating rates them all (P104).
 
 ## Filling untracked time
-- Any untracked span in the log (before Start, a deleted block, a gap) has a ✎ (`Account for this time`). It opens the inline answer, and `Save` (work) or `Break` makes one ended block over that span, with Undo (P95).
+- Any untracked span in the log (before Start, a deleted block, a gap) has a ✎ (`Account for this time`). It opens the inline answer, and `Save` makes one ended block over that span, Work or a keyword's tag, with Undo (P95, P114).
 - The span must have passed, lie within one day and overlap no block (P95).

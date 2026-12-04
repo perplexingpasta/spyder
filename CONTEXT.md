@@ -57,14 +57,18 @@ The free text that says what a block was spent on. Consecutive blocks with the s
 _Avoid_: label, name
 
 **Tag**:
-Whether a block is Work, Break, Gym, Food or Sleep. Every block has exactly one tag, set apart from its answer and changeable after the fact. Gym and Food are kinds of break: their time counts as break time (P74). Sleep counts as neither work nor break (P105).
+Whether a block is Work, Break, Gym, Food, Game or Sleep. Every block has exactly one tag, set apart from its answer and changeable after the fact. Gym, Food and Game are kinds of break: their time counts as break time (P74). Sleep counts as neither work nor break (P105).
 _Avoid_: kind, type, category (categories are for activity)
+
+**Tag keyword**:
+An answer that sets a block's tag by itself when it's saved, because the whole answer, ignoring case and surrounding spaces, is one of that tag's words (e.g. "walk" → Break). Each word belongs to one tag at most; Work has none. Any other answer leaves the block's tag as it was.
+_Avoid_: alias, shortcut, auto-tag rule (rules are for categories)
 
 **Work block**:
 A block tagged Work. Its time is work time.
 
 **Break block**:
-A block tagged Break, Gym or Food. It may have an answer (e.g. "took a nap") or none, in which case it reads its tag ("Break", "Gym", "Food"). It isn't work time.
+A block tagged Break, Gym, Food or Game. It may have an answer (e.g. "walk") or none, in which case it reads its tag ("Break", "Gym", "Food", "Game"). It isn't work time.
 _Avoid_: pause
 
 **Computer asleep or off**:

@@ -54,7 +54,7 @@ test('rate in the prompt, change on Today with Undo, merge keeps the mean, total
   expect(eff('Deck')).toEqual([50, 100]);
   expect(eff('Emails')).toEqual([null]);
 
-  // A rating picked and then clicked again is cleared; Break never stores one.
+  // A rating picked and then clicked again is cleared; a keyword that makes a break hides the picker and drops it (P114).
   await s.debug.advance(900);
   await p.getByLabel('Answer').fill('Nap');
   const picker = p.getByTestId('account-efficiency');
@@ -62,9 +62,11 @@ test('rate in the prompt, change on Today with Undo, merge keeps the mean, total
   await picker.locator('[data-value="75"]').click();
   await expect(picker.locator('[aria-pressed=true]')).toHaveCount(0);
   await picker.locator('[data-value="25"]').click();
-  await p.getByTestId('account-break').click();
+  await p.getByLabel('Answer').fill('walk');
+  await expect(picker).toBeHidden();
+  await p.getByTestId('account-save').click();
   await expect(p.getByTestId('prompt-account')).toBeHidden();
-  expect(eff('Nap')).toEqual([null]);
+  expect(eff('walk')).toEqual([null]);
 
   // Today: the stat cell matches aggregate(), from the same DB.
   const d = s.dashboard;

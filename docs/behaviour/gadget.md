@@ -1,6 +1,6 @@
 # The "How I'll improve" gadget
 
-Up to date with: P113
+Up to date with: P114
 
 A second small window that lives on the desktop and holds the user's improvements. It's not a widget: it's never above an app, it stays visible on Show desktop (Win+D), and clicking it never leaves it over an app (P107, ADR-0012).
 

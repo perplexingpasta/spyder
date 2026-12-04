@@ -1,6 +1,6 @@
 # Visualizer
 
-Up to date with: P113
+Up to date with: P114
 
 A view-only page that shows today as a 24-hour star clock: 00 at the top, 12 at the bottom. It's the `Visualizer` item in the sidebar's Day group, after Review. It shows today only (P88).
 
@@ -10,7 +10,7 @@ A view-only page that shows today as a 24-hour star clock: 00 at the top, 12 at 
   - the block track, then the app track, in Today's timeline colours;
   - distraction flags, a now hand and the hour labels.
 - An inner ring fills toward the daily goal. Productive and the ring turn green when the goal is met, Sunday rest included (P88, P111).
-- The legend lists `Work`, `Not accounted for`, `Break` and `Untracked`, plus `Gym`, `Food` and `Sleep` on days that have them, and the day's apps (P80, P105).
+- The legend lists `Work`, `Not accounted for`, `Break` and `Untracked`, plus `Gym`, `Food`, `Game` and `Sleep` on days that have them, and the day's apps (P80, P105, P114).
 - Hover shows the same details as the timeline (P88).
 - It's always a dark night sky, in both themes. Its purple sky doesn't follow the accent colour (P88, P93).
 - The stars hold still when Windows animations are off (P88).

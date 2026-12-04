@@ -92,7 +92,7 @@ describe('merge and unmerge (P73, P86)', () => {
     expect(refused(ed.merge([food, late], 'x'))).toBe('Only blocks next to each other can be merged');
     expect(refused(ed.merge([a], 'x'))).toBe('Pick at least two blocks');
     const b = block(db, { start: T(11, 20), end: T(11, 35), answer: 'D' });
-    expect(refused(ed.merge([late, b], '  '))).toBe('Say what you did, or pick Break');
+    expect(refused(ed.merge([late, b], '  '))).toBe('Say what you did');
     expect(dump().merges).toEqual(before.merges);
   });
 
@@ -128,9 +128,18 @@ describe('fill untracked time (P95)', () => {
     expect(s.untracked[0]).toMatchObject({ startMs: T(11, 30) });
     expect(refused(ed.fill(T(10, 50), T(11, 40), 'x', 'work'))).toBe('Some of that time already belongs to a block');
     expect(refused(ed.fill(T(17), T(18), 'x', 'work'))).toBe('Only time that has passed can be accounted for');
-    expect(refused(ed.fill(T(12), T(12, 30), null, 'work'))).toBe('Say what you did, or pick Break');
+    expect(refused(ed.fill(T(12), T(12, 30), null, 'work'))).toBe('Say what you did');
     ok(ed.fill(T(12), T(12, 30), null, 'break'));
     expect(db.get('SELECT kind, name FROM sessions WHERE started_ms = ?', T(12))).toEqual({ kind: 'break', name: 'Break' });
+  });
+
+  it('an answer that is a tag keyword sets its tag (P114)', () => {
+    ok(ed.fill(T(11), T(11, 30), ' Gaming ', 'work'));
+    expect(db.get('SELECT kind, tag, name FROM sessions WHERE started_ms = ?', T(11))).toEqual({ kind: 'break', tag: 'game', name: 'Gaming' });
+    ok(ed.fill(T(12), T(12, 30), 'WALK', 'work'));
+    expect(db.get('SELECT kind, tag, name FROM sessions WHERE started_ms = ?', T(12))).toEqual({ kind: 'break', tag: null, name: 'WALK' });
+    ok(ed.fill(T(13), T(13, 30), 'walk to the shop', 'work'));
+    expect(db.get('SELECT kind, tag FROM sessions WHERE started_ms = ?', T(13))).toEqual({ kind: 'open', tag: null });
   });
 
   it('undo hides the filled block again', () => {

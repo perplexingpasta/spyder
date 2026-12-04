@@ -3,6 +3,8 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { appSlot } from '../../core/aggregate';
 import { DEFAULT_SETTINGS, type Settings as S } from '../../core/settings';
+import { KEYWORD_TAGS, keywordKey, keywordTag, type KeywordTag, type TagKeywords as Words } from '../../core/tagKeywords';
+import { TAG_LABEL } from '../../core/types';
 import type { ScheduleRow, SettingsVM } from '../../preload/api';
 import { Btn, inputCls } from '../ui/controls';
 import { ExportButton } from './Export';
@@ -116,6 +118,7 @@ export function Settings() {
                 </Field>
               </div>
             </Card>
+            <TagKeywords words={s.tagKeywords} onChange={(tagKeywords) => void set({ tagKeywords })} />
           </div>
 
           <div className="col-span-5 flex min-w-0 flex-col gap-4">
@@ -227,6 +230,7 @@ export function Settings() {
                   ['workColor', 'Work colour', 'for work blocks'],
                   ['gymColor', 'Gym colour', 'for gym blocks'],
                   ['foodColor', 'Food colour', 'for food blocks'],
+                  ['gameColor', 'Game colour', 'for game blocks'],
                   ['sleepColor', 'Sleep colour', 'for sleep blocks'],
                 ] as const
               ).map(([key, label, hint]) => (
@@ -411,6 +415,71 @@ function AppColors({ picked, onChange }: { picked: Record<string, string>; onCha
         <Btn size="sm" data-testid="app-color-add" disabled={!name.trim()} onClick={add}>
           Add
         </Btn>
+      </div>
+    </div>
+  );
+}
+
+/** P114: each tag's keywords. An answer that is one of them sets that tag; a word belongs to one tag at most. */
+function TagKeywords({ words, onChange }: { words: Words; onChange: (w: Words) => void }) {
+  return (
+    <Card title="Tag keywords" right="an answer that is one of these words gets that tag">
+      <div data-testid="tag-keywords">
+        {KEYWORD_TAGS.map((tag) => (
+          <KeywordRow key={tag} tag={tag} words={words} onChange={onChange} />
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function KeywordRow({ tag, words, onChange }: { tag: KeywordTag; words: Words; onChange: (w: Words) => void }) {
+  const [text, setText] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const add = () => {
+    const w = text.trim().replace(/\s+/g, ' ');
+    if (!w) return;
+    const owner = keywordTag(w, words);
+    if (owner) return setError(owner === tag ? `“${w}” is already here` : `“${w}” is already a ${TAG_LABEL[owner]} word`);
+    onChange({ ...words, [tag]: [...words[tag], w] });
+    setText('');
+    setError(null);
+  };
+  return (
+    <div data-testid={`keywords-${tag}`} className="flex items-start gap-3 border-b border-border py-2 last:border-b-0">
+      <span className="flex w-[64px] shrink-0 items-center gap-1.5 pt-1 text-[13px]">
+        <span className="h-2 w-2 rounded-[2px]" style={{ background: `var(--color-${tag})` }} />
+        {TAG_LABEL[tag]}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
+          {words[tag].map((w) => (
+            <span key={w} data-testid="keyword" className="flex h-6 items-center gap-1 rounded-pill bg-surface-2 pr-1 pl-2.5 text-[12px]">
+              {w}
+              <button
+                type="button"
+                aria-label={`Remove ${w}`}
+                className="flex h-4 w-4 items-center justify-center rounded-full text-muted hover:bg-text/10 hover:text-text"
+                onClick={() => onChange({ ...words, [tag]: words[tag].filter((x) => keywordKey(x) !== keywordKey(w)) })}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+          <input
+            data-testid={`keyword-add-${tag}`}
+            aria-label={`Add a ${TAG_LABEL[tag]} word`}
+            className={clsx(inputCls, 'h-6 w-[110px] text-[12px]')}
+            placeholder="Add a word"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setError(null);
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && add()}
+          />
+        </div>
+        {error && <div className="text-[11px] text-red">{error}</div>}
       </div>
     </div>
   );

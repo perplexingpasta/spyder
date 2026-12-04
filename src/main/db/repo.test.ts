@@ -3,7 +3,7 @@ import { initialState } from '../../core/blockEngine';
 import type { Effect } from '../../core/types';
 import { block, freshDb, T } from '../testkit';
 import type { Db } from './db';
-import { applyDbEffects, BREAK_NAME, loadHeartbeat, pendingBlocks, saveHeartbeat, writeAnswers } from './repo';
+import { answerSuggestions, applyDbEffects, BREAK_NAME, loadHeartbeat, pendingBlocks, saveHeartbeat, writeAnswers } from './repo';
 
 type DbEffect = Extract<Effect, { db: string }>;
 let db: Db;
@@ -47,6 +47,18 @@ describe('writeAnswers (P60, P66, P75)', () => {
     expect(db.get('SELECT kind, tag, name, efficiency FROM sessions WHERE id = ?', b)).toEqual({ kind: 'open', tag: null, name: 'Email', efficiency: 50 });
     writeAnswers(db, [{ id: b, answer: 'Lunch', tag: 'food' }]);
     expect(db.get('SELECT kind, tag, name, efficiency FROM sessions WHERE id = ?', b)).toEqual({ kind: 'break', tag: 'food', name: 'Lunch', efficiency: null });
+  });
+});
+
+describe('answerSuggestions (P114)', () => {
+  it('suggests answers of every tag, most recent first, but never the asleep-or-off preset', () => {
+    block(db, { start: T(10), end: T(10, 15), answer: 'Writing' });
+    block(db, { start: T(10, 15), end: T(10, 30), tag: 'break', answer: 'walk' });
+    block(db, { start: T(10, 30), end: T(10, 45), tag: 'game', answer: 'Gaming' });
+    block(db, { start: T(10, 45), end: T(11), tag: 'break', answer: 'Computer asleep or off' });
+    expect(answerSuggestions(db, 'w')).toEqual(['walk', 'Writing']);
+    expect(answerSuggestions(db, 'G')).toEqual(['Gaming']);
+    expect(answerSuggestions(db, 'comp')).toEqual([]);
   });
 });
 

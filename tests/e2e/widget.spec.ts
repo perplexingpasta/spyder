@@ -101,8 +101,9 @@ test('1. start reminder → Start → each block ends with "what did you do?" �
 
   await s.debug.advance(900);
   await expect(p.getByTestId('prompt-account')).toContainText('11:30–11:45');
-  await p.getByTestId('account-break').click();
-  await expect.poll(() => blocks(s!)[2]).toMatchObject({ kind: 'break', name: 'Break' });
+  await p.getByLabel('Answer').fill('break');
+  await p.getByTestId('account-save').click();
+  await expect.poll(() => blocks(s!)[2]).toMatchObject({ kind: 'break', name: 'break' });
   expect(blocks(s)[3]).toMatchObject({ name: null, started_ms: t0 + 45 * MIN, ended_ms: null });
 });
 
@@ -127,7 +128,7 @@ test('2. missed blocks share one prompt: one answer for all, or each separately;
   const rows = p.getByTestId('account-row');
   await expect(rows).toHaveCount(4);
   await rows.nth(0).getByLabel('Answer').fill('Standup');
-  await rows.nth(1).getByTestId('account-row-break').click();
+  await rows.nth(1).getByLabel('Answer').fill('break');
   await rows.nth(2).getByLabel('Answer').fill('Code review');
   await shot(p, 'prompt-account-each');
   await p.getByTestId('account-save').click();
@@ -135,7 +136,7 @@ test('2. missed blocks share one prompt: one answer for all, or each separately;
   await expect(p.getByTestId('prompt-account')).toContainText('What did you do 11:45–12:00?');
   expect(blocks(s).slice(0, 3).map((b) => [b.kind, b.name])).toEqual([
     ['open', 'Standup'],
-    ['break', 'Break'],
+    ['break', 'break'],
     ['open', 'Code review'],
   ]);
   await p.getByLabel('Answer').fill('Code review');
@@ -237,13 +238,13 @@ test('6. killed app → relaunch later → the loop stopped at the last heartbea
   await p.getByTestId('account-mode').locator('[data-value=each]').click();
   const rows = s.prompt.getByTestId('account-row');
   await rows.nth(0).getByLabel('Answer').fill('Setup');
-  await rows.nth(1).getByTestId('account-row-break').click();
+  await rows.nth(1).getByLabel('Answer').fill('walk');
   await s.prompt.getByTestId('account-save').click();
   // Then the start reminder: nothing restarts by itself.
   await expect(s.prompt.getByTestId('prompt-reminder')).toBeVisible();
   expect(blocks(s).map((b) => [b.kind, b.name])).toEqual([
     ['open', 'Setup'],
-    ['break', 'Break'],
+    ['break', 'walk'],
   ]);
 });
 

@@ -7,7 +7,7 @@ import { fmtDuration, fmtTime } from '../../core/format';
 import type { DayVM } from '../../core/review';
 import { EFFICIENCIES, TAG_LABEL, TAGS, type Efficiency, type EngineError, type Tag } from '../../core/types';
 import type { EditResult, Ok } from '../../preload/api';
-import { AnswerInput, Btn } from '../ui/controls';
+import { AnswerInput, Btn, TagHint, useKeywordTag } from '../ui/controls';
 import { answerText, AppSwatch, appColor, blockColor, ownAnswer, TAG_COLOR, Timeline, useAppColors } from './Timeline';
 import { CAT_COLOR, CAT_LABEL, CategoryChip, Empty, StatCell, statIcon, StatStrip, Toggle, TopBar, useLoader } from './parts';
 import { appTexts, dur, statTexts } from './stats';
@@ -266,11 +266,11 @@ function BlockLog({ vm, reload, picked, onPick }: { vm: DayVM; reload: () => Pro
           merge={panel.type === 'merge'}
           problem={panel.type === 'merge' ? problem : null}
           onCancel={() => setPanel(null)}
-          onSave={async (answer, tag) =>
+          onSave={async (answer) =>
             after(
               panel.type === 'merge'
                 ? await window.spyder.mergeBlocks(chosen.map((x) => x.id), answer)
-                : await window.spyder.answerBlocks(chosen.map((x) => ({ id: x.id, answer, tag }))),
+                : await window.spyder.answerBlocks(chosen.map((x) => ({ id: x.id, answer }))),
             )
           }
         />
@@ -283,7 +283,7 @@ function BlockLog({ vm, reload, picked, onPick }: { vm: DayVM; reload: () => Pro
         <ul className="flex flex-col gap-1">
           {log.map((e, i) => {
             if (e.type === 'untracked' && editing === `untracked:${e.startMs}`) {
-              // P95: untracked time becomes a block with this answer (Save = work, Break = break), with Undo.
+              // P95: untracked time becomes a block with this answer (work, or a keyword's tag, P114), with Undo.
               return (
                 <EditRow
                   key={`fill${e.startMs}`}
@@ -292,8 +292,8 @@ function BlockLog({ vm, reload, picked, onPick }: { vm: DayVM; reload: () => Pro
                   initial=""
                   tag="work"
                   testId="untracked-edit-row"
-                  submit={async (answer, tag) => {
-                    const r = await window.spyder.fillUntracked(e.startMs, e.endMs, answer, tag ?? 'work');
+                  submit={async (answer) => {
+                    const r = await window.spyder.fillUntracked(e.startMs, e.endMs, answer, 'work');
                     if ('error' in r) return r.message;
                     setEditing(null);
                     await after(r);
@@ -322,8 +322,8 @@ function BlockLog({ vm, reload, picked, onPick }: { vm: DayVM; reload: () => Pro
                 endMs={x.endMs}
                 initial={ownAnswer(e) ?? ''}
                 tag={e.tag}
-                submit={async (answer, tag) => {
-                  const r = await window.spyder.answerBlocks(ids.map((id) => ({ id, answer, tag })));
+                submit={async (answer) => {
+                  const r = await window.spyder.answerBlocks(ids.map((id) => ({ id, answer })));
                   if ('error' in r) return r.message;
                   setEditing(null);
                   await reload();
@@ -559,7 +559,8 @@ function BlockRow({
 
 /**
  * Answer one stretch inline: re-answer a block (P64, P66; Save keeps its tag) or account for untracked time (P95; Save
- * makes work). Break makes a break. Enter saves, Escape cancels. `submit` returns an error to show, or null when done.
+ * makes work). An answer that is a tag keyword sets that tag instead (P114). Enter saves, Escape cancels. `submit`
+ * returns an error to show, or null when done.
  */
 function EditRow({
   startMs,
@@ -575,14 +576,15 @@ function EditRow({
   initial: string;
   tag: Tag;
   testId?: string;
-  submit: (answer: string | null, tag?: Tag) => Promise<string | null>;
+  submit: (answer: string | null) => Promise<string | null>;
   onCancel: () => void;
 }) {
   const [text, setText] = useState(initial);
   const [error, setError] = useState<string | null>(null);
-  const save = async (tag?: Tag) => {
-    if ((tag ?? current) === 'work' && !text.trim()) return setError('Say what you did, or pick Break');
-    setError(await submit(text.trim() || null, tag));
+  const kw = useKeywordTag(text);
+  const save = async () => {
+    if (current === 'work' && !text.trim()) return setError('Say what you did');
+    setError(await submit(text.trim() || null));
   };
   return (
     <li
@@ -597,11 +599,9 @@ function EditRow({
         <div className="min-w-0 flex-1">
           <AnswerInput value={text} onChange={setText} onEnter={() => void save()} autoFocus />
         </div>
+        <TagHint tag={kw} />
         <Btn variant="primary" data-testid="edit-save" onClick={() => void save()}>
           Save
-        </Btn>
-        <Btn data-testid="edit-break" onClick={() => void save('break')}>
-          Break
         </Btn>
         <Btn variant="ghost" onClick={onCancel}>
           Cancel
@@ -636,7 +636,7 @@ function QuietRow({ e, eff, onFill }: { e: Exclude<LogEntry, { type: 'session' }
 }
 
 /**
- * One answer for the selected blocks (Save keeps each block's tag, Break makes them breaks), or merging adjacent
+ * One answer for the selected blocks (Save keeps each block's tag, or sets a keyword's, P114), or merging adjacent
  * blocks of one tag into one longer block (P64, P66). Only breaks may be left without an answer.
  */
 function AnswerPanel({
@@ -649,7 +649,7 @@ function AnswerPanel({
   chosen: SessionLine[];
   merge: boolean;
   problem: string | null;
-  onSave: (answer: string | null, tag?: Tag) => Promise<void>;
+  onSave: (answer: string | null) => Promise<void>;
   onCancel: () => void;
 }) {
   const allBreaks = chosen.every((x) => x.kind === 'break');
@@ -658,10 +658,11 @@ function AnswerPanel({
   const [text, setText] = useState(common ?? '');
   const [error, setError] = useState<string | null>(null);
   const total = chosen.reduce((t, x) => t + x.daySec, 0);
-  const save = async (tag?: Tag) => {
-    if (!text.trim() && !(tag === 'break' || allBreaks)) return setError('Say what you did, or pick Break');
+  const kw = useKeywordTag(text);
+  const save = async () => {
+    if (!text.trim() && !allBreaks) return setError('Say what you did');
     setError(null);
-    await onSave(text.trim() || null, tag);
+    await onSave(text.trim() || null);
   };
   return (
     <div data-testid={merge ? 'merge-panel' : 'answer-panel'} className="mb-3 rounded-card border border-border-strong bg-surface p-4 shadow-pop">
@@ -678,14 +679,10 @@ function AnswerPanel({
           <div className="min-w-0 flex-1">
             <AnswerInput value={text} onChange={setText} onEnter={() => void save()} autoFocus />
           </div>
+          {!merge && <TagHint tag={kw} />}
           <Btn variant="primary" data-testid="panel-save" onClick={() => void save()}>
             {merge ? 'Merge' : 'Save'}
           </Btn>
-          {!merge && (
-            <Btn data-testid="panel-break" onClick={() => void save('break')}>
-              Break
-            </Btn>
-          )}
         </div>
       )}
       <div className="flex items-center gap-2">
@@ -824,7 +821,7 @@ function useAppTrack() {
   return [on ?? false, set] as const;
 }
 
-/** P80: names match the block log; Gym, Food and Sleep only on days that have them. */
+/** P80: names match the block log; Gym, Food, Game and Sleep only on days that have them. */
 function TimelineLegend({ s }: { s: DayVM['summary'] }) {
   const has = (t: Tag) => s.sessions.some((x) => x.tag === t);
   const item = (swatch: ReactNode, label: string) => (
@@ -840,6 +837,7 @@ function TimelineLegend({ s }: { s: DayVM['summary'] }) {
       {item(<span className="h-2 w-2 rounded-[2px] bg-break/50" />, 'Break')}
       {has('gym') && item(<span className="h-2 w-2 rounded-[2px] bg-gym/50" />, 'Gym')}
       {has('food') && item(<span className="h-2 w-2 rounded-[2px] bg-food/50" />, 'Food')}
+      {has('game') && item(<span className="h-2 w-2 rounded-[2px] bg-game/50" />, 'Game')}
       {has('sleep') && item(<span className="h-2 w-2 rounded-[2px] bg-sleep/50" />, 'Sleep')}
       {item(<span className="hatch h-2 w-2 rounded-[2px]" />, 'Untracked')}
     </span>

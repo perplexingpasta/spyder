@@ -1,6 +1,6 @@
 # Today
 
-Up to date with: P113
+Up to date with: P114
 
 The dashboard's first page: one day, core first (P55). The top bar's date arrows reach any past day (P52). Sections from top to bottom:
 
@@ -24,7 +24,7 @@ The dashboard's first page: one day, core first (P55). The top bar's date arrows
   - back-to-back activity of one app or site is one run, and every switch shows, however short;
   - each Firefox or Zen tab title counts as its own site;
   - names are written inside runs wide enough.
-- **Legend:** the day's 12 biggest apps. Clicking an app's swatch picks its colour ([look.md](look.md), P79). The tag entries for Gym, Food and Sleep show only on days that have them (P80, P105).
+- **Legend:** the day's 12 biggest apps. Clicking an app's swatch picks its colour ([look.md](look.md), P79). The tag entries for Gym, Food, Game and Sleep show only on days that have them (P80, P105, P114).
 - The **App track** switch under the timeline (`showAppTrack`, on by default, kept) swaps the app track and its legend for a thin category strip under the block track (P85).
 
 ## Apps & sites

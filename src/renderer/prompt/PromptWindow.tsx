@@ -1,18 +1,23 @@
 // Prompt window (#/prompt): accounting for ended blocks (P60, with P70's asks), the midnight card (P98) or the start reminder (P59). DESIGN.md §3.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { AccountBlockVM, AccountVM, ImprovesVM, ReflectVM, ReminderVM } from '../../core/promptView';
-import type { Efficiency, EngineError, Tag } from '../../core/types';
+import type { Efficiency, EngineError } from '../../core/types';
 import type { BlockAnswer, Ok, PromptWindowState } from '../../preload/api';
 import { dur } from '../dashboard/stats';
-import { applyGlassTint, CategoryButtons, Segmented } from '../dashboard/parts';
-import { AnswerInput, Btn, EfficiencyPicker, WrapInput } from '../ui/controls';
+import { applyGlassTint, applyTagColors, CategoryButtons, Segmented } from '../dashboard/parts';
+import { AnswerInput, Btn, EfficiencyPicker, TagHint, useKeywordTag, WrapInput } from '../ui/controls';
 
 export function PromptWindow() {
   const [st, setSt] = useState<PromptWindowState>(null);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    // The glass frame follows Settings → Glass tint (P92). This window lives on hidden, so re-read it with each prompt and on focus.
-    const tint = () => void window.spyder.getSettings().then(applyGlassTint);
+    // The glass frame follows Settings → Glass tint (P92), and the tag hint the tag colours (P114). This window lives on
+    // hidden, so re-read them with each prompt and on focus.
+    const tint = () =>
+      void window.spyder.getSettings().then((s) => {
+        applyGlassTint(s);
+        applyTagColors(s);
+      });
     const show = (p: PromptWindowState) => {
       setSt(p);
       tint();
@@ -62,7 +67,7 @@ function Card({ color, heading, right, testId, children }: { color: string; head
 }
 
 const errText = (r: Ok | EngineError) => ('error' in r ? r.message : null);
-const NEED = 'Say what you did, or pick Break';
+const NEED = 'Say what you did';
 
 function BlockLine({ b, right }: { b: AccountBlockVM; right?: ReactNode }) {
   return (
@@ -75,41 +80,41 @@ function BlockLine({ b, right }: { b: AccountBlockVM; right?: ReactNode }) {
   );
 }
 
-/**
- * A row's answer in "Each separately": text, whether it's a break (P66: a break may have text too) or sleep (P105,
- * only on a Sleep gap block), and its efficiency (P75, work only).
- */
-type RowAnswer = { text: string; as: 'work' | 'break' | 'sleep'; efficiency: Efficiency | null };
+/** A row's answer in "Each separately": text and its efficiency (P75, work only). */
+type RowAnswer = { text: string; efficiency: Efficiency | null };
 
-/** "What did you do?" for every ended, unanswered block of today (P60). */
+/**
+ * "What did you do?" for every ended, unanswered block of today (P60). One Save (P114): an answer that is a tag keyword
+ * sets that tag, any other answer keeps the block's tag (new blocks are work; a filled gap stays a break or sleep, and
+ * may be saved empty).
+ */
 function AccountCard({ p }: { p: AccountVM }) {
   const many = p.blocks.length > 1;
-  // P105: Sleep is offered for Sleep gap blocks only; in one answer for all, only when every block is one.
-  const allSleep = p.blocks.every((b) => b.sleep);
+  const allGaps = p.blocks.every((b) => b.gap);
   const [mode, setMode] = useState<'all' | 'each'>('all');
   const [text, setText] = useState('');
   const [efficiency, setEfficiency] = useState<Efficiency | null>(null);
   const [rows, setRows] = useState<Record<string, RowAnswer>>({});
   const [error, setError] = useState<string | null>(null);
+  const kw = useKeywordTag(text);
 
   const send = async (answers: BlockAnswer[]) => {
     if (!answers.length) return setError(NEED);
     setError(errText(await window.spyder.answerBlocks(answers)));
   };
-  // Save makes work blocks, with the efficiency if one is picked (P75); Break makes breaks, keeping any typed text (P66).
-  const all = (answer: string, tag: Tag) => {
-    if (tag === 'work' && !answer.trim()) return setError(NEED);
-    void send(p.blocks.map((b) => ({ id: b.id, answer: answer.trim() || null, tag, ...(tag === 'work' && efficiency !== null && { efficiency }) })));
+  // The efficiency goes with it if one is picked (P75); the app drops it on blocks that end up breaks.
+  const all = (answer: string) => {
+    if (!answer.trim() && !allGaps) return setError(NEED);
+    void send(p.blocks.map((b) => ({ id: b.id, answer: answer.trim() || null, ...(efficiency !== null && { efficiency }) })));
   };
-  const row = (id: string): RowAnswer => rows[id] ?? { text: '', as: 'work', efficiency: null };
+  const row = (id: string): RowAnswer => rows[id] ?? { text: '', efficiency: null };
   const setRow = (id: string, r: Partial<RowAnswer>) => setRows((all) => ({ ...all, [id]: { ...row(id), ...r } }));
   // Rows left empty stay pending for later.
   const saveEach = () =>
     void send(
       p.blocks.flatMap((b): BlockAnswer[] => {
         const r = row(b.id);
-        if (r.as !== 'work') return [{ id: b.id, answer: r.text.trim() || null, tag: r.as }];
-        return r.text.trim() ? [{ id: b.id, answer: r.text, tag: 'work', ...(r.efficiency !== null && { efficiency: r.efficiency }) }] : [];
+        return r.text.trim() ? [{ id: b.id, answer: r.text, ...(r.efficiency !== null && { efficiency: r.efficiency }) }] : [];
       }),
     );
 
@@ -143,22 +148,15 @@ function AccountCard({ p }: { p: AccountVM }) {
       )}
       {!many || mode === 'all' ? (
         <>
-          <AnswerInput value={text} onChange={setText} onEnter={() => all(text, 'work')} autoFocus />
-          {p.efficiency && <EfficiencyPicker label="Efficiency" value={efficiency} onChange={setEfficiency} testId="account-efficiency" />}
+          <AnswerInput value={text} onChange={setText} onEnter={() => all(text)} autoFocus />
+          {p.efficiency && !kw && <EfficiencyPicker label="Efficiency" value={efficiency} onChange={setEfficiency} testId="account-efficiency" />}
           <div className="flex flex-wrap items-center gap-2">
-            <Btn pill variant="primary" data-testid="account-save" onClick={() => all(text, 'work')}>
+            <Btn pill variant="primary" data-testid="account-save" onClick={() => all(text)}>
               Save
             </Btn>
-            <Btn pill data-testid="account-break" onClick={() => all(text, 'break')}>
-              Break
-            </Btn>
-            {allSleep && (
-              <Btn pill data-testid="account-sleep" onClick={() => all(text, 'sleep')}>
-                Sleep
-              </Btn>
-            )}
+            <TagHint tag={kw} />
             {p.lastAnswer && (
-              <Btn pill variant="ghost" data-testid="account-same" title="Same as last" onClick={() => all(p.lastAnswer ?? '', 'work')}>
+              <Btn pill variant="ghost" data-testid="account-same" title="Same as last" onClick={() => all(p.lastAnswer ?? '')}>
                 <span className="max-w-[180px] truncate">Same: {p.lastAnswer}</span>
               </Btn>
             )}
@@ -168,39 +166,15 @@ function AccountCard({ p }: { p: AccountVM }) {
         <>
           <div className="flex max-h-[260px] flex-col gap-2.5 overflow-y-auto pr-1">
             {p.blocks.map((b, i) => (
-              <div key={b.id} data-testid="account-row" className="flex flex-col gap-1">
-                <BlockLine
-                  b={b}
-                  right={
-                    p.efficiency && row(b.id).as === 'work' && (
-                      <EfficiencyPicker value={row(b.id).efficiency} onChange={(e) => setRow(b.id, { efficiency: e })} testId="account-row-efficiency" />
-                    )
-                  }
-                />
-                <div className="flex items-center gap-2">
-                  <div className="min-w-0 flex-1">
-                    <AnswerInput value={row(b.id).text} onChange={(v) => setRow(b.id, { text: v })} onEnter={saveEach} autoFocus={i === 0} />
-                  </div>
-                  <Btn
-                    size="sm"
-                    variant={row(b.id).as === 'break' ? 'outline' : 'secondary'}
-                    data-testid="account-row-break"
-                    onClick={() => setRow(b.id, { as: row(b.id).as === 'break' ? 'work' : 'break' })}
-                  >
-                    Break
-                  </Btn>
-                  {b.sleep && (
-                    <Btn
-                      size="sm"
-                      variant={row(b.id).as === 'sleep' ? 'outline' : 'secondary'}
-                      data-testid="account-row-sleep"
-                      onClick={() => setRow(b.id, { as: row(b.id).as === 'sleep' ? 'work' : 'sleep' })}
-                    >
-                      Sleep
-                    </Btn>
-                  )}
-                </div>
-              </div>
+              <EachRow
+                key={b.id}
+                b={b}
+                r={row(b.id)}
+                rate={p.efficiency}
+                autoFocus={i === 0}
+                onChange={(r) => setRow(b.id, r)}
+                onEnter={saveEach}
+              />
             ))}
           </div>
           <div className="flex items-center gap-2">
@@ -215,6 +189,36 @@ function AccountCard({ p }: { p: AccountVM }) {
       <Improves v={p.improves} />
       <Asks p={p} />
     </Card>
+  );
+}
+
+/** One block in "Each separately": its line, efficiency (hidden while the answer is a keyword), answer and tag hint. */
+function EachRow({
+  b,
+  r,
+  rate,
+  autoFocus,
+  onChange,
+  onEnter,
+}: {
+  b: AccountBlockVM;
+  r: RowAnswer;
+  rate: boolean;
+  autoFocus: boolean;
+  onChange: (r: Partial<RowAnswer>) => void;
+  onEnter: () => void;
+}) {
+  const kw = useKeywordTag(r.text);
+  return (
+    <div data-testid="account-row" className="flex flex-col gap-1">
+      <BlockLine b={b} right={rate && !kw && <EfficiencyPicker value={r.efficiency} onChange={(e) => onChange({ efficiency: e })} testId="account-row-efficiency" />} />
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <AnswerInput value={r.text} onChange={(v) => onChange({ text: v })} onEnter={onEnter} autoFocus={autoFocus} />
+        </div>
+        <TagHint tag={kw} />
+      </div>
+    </div>
   );
 }
 

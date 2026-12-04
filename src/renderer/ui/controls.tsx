@@ -1,7 +1,8 @@
 // Shared controls (design/DESIGN.md §2–3).
 import clsx from 'clsx';
-import { useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
-import { EFFICIENCIES, type Efficiency } from '../../core/types';
+import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import { keywordTag, type KeywordTag, type TagKeywords } from '../../core/tagKeywords';
+import { EFFICIENCIES, TAG_LABEL, type Efficiency } from '../../core/types';
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 
@@ -152,6 +153,26 @@ export function AnswerInput({
         </div>
       )}
     </div>
+  );
+}
+
+/** P114: the tag the typed answer's keyword will set, or null; the keywords come from Settings. */
+export function useKeywordTag(text: string): KeywordTag | null {
+  const [words, setWords] = useState<TagKeywords | null>(null);
+  useEffect(() => {
+    void window.spyder.getSettings().then((s) => setWords(s.tagKeywords));
+  }, []);
+  return words && keywordTag(text, words);
+}
+
+/** P114: a small "→ Break" next to Save while the answer is a tag keyword. */
+export function TagHint({ tag }: { tag: KeywordTag | null }) {
+  if (!tag) return null;
+  return (
+    <span data-testid="tag-hint" className="flex shrink-0 items-center gap-1 text-[12px] text-muted">
+      → <span className="h-2 w-2 rounded-[2px]" style={{ background: `var(--color-${tag})` }} />
+      {TAG_LABEL[tag]}
+    </span>
   );
 }
 

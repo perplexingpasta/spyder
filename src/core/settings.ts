@@ -1,5 +1,6 @@
 // Settings keys and defaults (plan §5, P57, P59).
 import { GADGET_MIN } from './gadget';
+import { cleanTagKeywords, DEFAULT_TAG_KEYWORDS, type TagKeywords } from './tagKeywords';
 
 export interface Settings {
   goalSec: number;
@@ -21,6 +22,8 @@ export interface Settings {
   /** P74: the colours of gym and food blocks, #rrggbb. */
   gymColor: string;
   foodColor: string;
+  /** P114: the colour of game blocks, #rrggbb. */
+  gameColor: string;
   /** P105: the colour of sleep blocks, #rrggbb. */
   sleepColor: string;
   /** P76: the loop runs from launch or wake until shutdown or sleep, whatever the work hours (on by default, P82). */
@@ -51,6 +54,8 @@ export interface Settings {
   efficiency: boolean;
   /** P111: Sunday is a rest day: its daily goal counts as met whatever the productive time (on by default). */
   sundayRest: boolean;
+  /** P114: each tag's keywords; an answer that is one of them sets that tag when it's saved. */
+  tagKeywords: TagKeywords;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -70,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   workColor: '#3fb27f',
   gymColor: '#e8853d',
   foodColor: '#d9669b',
+  gameColor: '#e05252',
   sleepColor: '#e8dcc4',
   trackFromStartup: true,
   barPercent: 'goal',
@@ -85,6 +91,7 @@ export const DEFAULT_SETTINGS: Settings = {
   gadgetBounds: null,
   efficiency: true,
   sundayRest: true,
+  tagKeywords: DEFAULT_TAG_KEYWORDS,
 };
 
 export interface ScheduleRow {
@@ -147,7 +154,7 @@ export function cleanSettings(partial: Record<string, unknown>): Partial<Setting
       if (b === null) out[k] = null;
       else if (typeof b === 'object' && fin(b.x) && fin(b.y) && fin(b.width) && fin(b.height) && (b.width as number) >= GADGET_MIN.width && (b.height as number) >= GADGET_MIN.height)
         out[k] = { x: Math.round(b.x as number), y: Math.round(b.y as number), width: Math.round(b.width as number), height: Math.round(b.height as number) };
-    } else if (key === 'workColor' || key === 'gymColor' || key === 'foodColor' || key === 'sleepColor') {
+    } else if (key === 'workColor' || key === 'gymColor' || key === 'foodColor' || key === 'gameColor' || key === 'sleepColor') {
       if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) out[k] = v.toLowerCase();
     } else if (key === 'accentColor') {
       if (v === null) out[k] = null;
@@ -158,6 +165,9 @@ export function cleanSettings(partial: Record<string, unknown>): Partial<Setting
           Object.entries(v).filter(([app, c]) => app.trim() && typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)).map(([app, c]) => [app, (c as string).toLowerCase()]),
         );
       }
+    } else if (key === 'tagKeywords') {
+      const words = cleanTagKeywords(v);
+      if (words) out[k] = words;
     } else if (key === 'hotkey') {
       if (typeof v === 'string' && v.trim()) out[k] = v.trim();
     } else if (typeof v === typeof def) out[k] = v;

@@ -332,6 +332,21 @@ describe('gym and food (P74)', () => {
   });
 });
 
+describe('game (P114)', () => {
+  it('counts as break time, with its own slice of where the day went', () => {
+    const d = fixture();
+    const base = daySummary('2026-11-24', d, rules, S);
+    d.sessions.push({ ...ses('G', 'break', 'gaming', at(18), at(19)), tag: 'game' });
+    d.segments.push({ sessionId: 'G', startMs: at(18), endMs: at(19) });
+    const s = daySummary('2026-11-24', d, rules, S);
+    expect(s.workSec).toBe(base.workSec);
+    expect(s.breakSec).toBe(base.breakSec + 3600);
+    expect(s.sessions.find((x) => x.id === 'G')!.tag).toBe('game');
+    expect(timeSplit(s).find((p) => p.key === 'game')).toEqual({ key: 'game', sec: 3600 });
+    expect(timeSplit(s).find((p) => p.key === 'break')).toEqual(timeSplit(base).find((p) => p.key === 'break'));
+  });
+});
+
 describe('sleep (P105)', () => {
   it('is neither work nor break time, and gets its own slice of where the day went', () => {
     const d = fixture();

@@ -17,8 +17,8 @@ export interface DaySession {
   startedMs: number;
   endedMs: number | null;
   endReason: EndReason | null;
-  /** P74, P105: Gym, Food or Sleep on a break; left out or null otherwise. */
-  tag?: 'gym' | 'food' | 'sleep' | null;
+  /** P74, P105, P114: Gym, Food, Game or Sleep on a break; left out or null otherwise. */
+  tag?: 'gym' | 'food' | 'game' | 'sleep' | null;
   /** P75: the user's rating, 0–100 (25/50/75/100 when picked; a merge keeps the mean). Left out or null = not rated. */
   efficiency?: number | null;
   /** P86: made by a merge that can be unmerged. Left out = no. */
@@ -90,7 +90,7 @@ export interface SessionLine {
   projectName: string | null;
   projectColor: string | null;
   kind: Kind;
-  /** P66, P74, P105: Work, Break, Gym, Food or Sleep. */
+  /** P66, P74, P105, P114: Work, Break, Gym, Food, Game or Sleep. */
   tag: Tag;
   /** P75: 0–100, or null when not rated. Only counts on work blocks. */
   efficiency: number | null;
@@ -391,10 +391,10 @@ export function rated(sessions: Pick<SessionLine, 'tag' | 'efficiency' | 'daySec
   };
 }
 
-export type TimeSplitKey = 'work' | 'break' | 'gym' | 'food' | 'sleep' | 'unanswered' | 'untracked';
+export type TimeSplitKey = 'work' | 'break' | 'gym' | 'food' | 'game' | 'sleep' | 'unanswered' | 'untracked';
 
 /**
- * Where the day's time went (P68, P74, P105): work blocks, breaks, gym, food, sleep, ended work blocks not accounted
+ * Where the day's time went (P68, P74, P105, P114): work blocks, breaks, gym, food, game, sleep, ended work blocks not accounted
  * for, untracked. Empty parts are dropped.
  */
 export function timeSplit(s: Pick<DaySummary, 'workSec' | 'breakSec' | 'untrackedSec' | 'sessions'>): { key: TimeSplitKey; sec: number }[] {
@@ -402,11 +402,13 @@ export function timeSplit(s: Pick<DaySummary, 'workSec' | 'breakSec' | 'untracke
   const tagged = (t: Tag) => s.sessions.filter((x) => x.tag === t).reduce((n, x) => n + x.daySec, 0);
   const gym = tagged('gym');
   const food = tagged('food');
+  const game = tagged('game');
   const parts: { key: TimeSplitKey; sec: number }[] = [
     { key: 'work', sec: s.workSec - unanswered },
-    { key: 'break', sec: s.breakSec - gym - food },
+    { key: 'break', sec: s.breakSec - gym - food - game },
     { key: 'gym', sec: gym },
     { key: 'food', sec: food },
+    { key: 'game', sec: game },
     { key: 'sleep', sec: tagged('sleep') },
     { key: 'unanswered', sec: unanswered },
     { key: 'untracked', sec: s.untrackedSec },

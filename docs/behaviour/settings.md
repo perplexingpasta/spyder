@@ -1,6 +1,6 @@
 # Settings
 
-Up to date with: P113
+Up to date with: P114
 
 Every card and row of the Settings page, in order, with its key in `src/core/settings.ts`. There's one card per subject. The block length isn't here: it's beside Start in the sidebar (P59, P80).
 
@@ -26,6 +26,12 @@ A warning at the top says when the hotkey couldn't be registered.
 - **Repeat nudge**: `nudgeRepeatSec`, 5 min (P13).
 - **Distraction reset**: `nudgeResetSec`, 60 sec (P14).
 
+**Tag keywords** (`an answer that is one of these words gets that tag`) (P114)
+- `tagKeywords`: one row per tag, Break, Food, Gym, Sleep and Game, with its words as chips. × removes a word; the `Add a word` box adds one on Enter.
+- A word belongs to one tag at most: adding one that's taken says `“walk” is already a Break word`.
+- Starts with: Break suf, dsm, walk, break, brush teeth, pooptime, riddhi, call, went for a walk; Food dinner, breakfast, lunch, eating, dinner walk; Gym gym; Sleep asleep, sleep, sleeping, took a nap, naptime; Game game, gaming.
+- How answers use them: [prompt.md](prompt.md).
+
 ## Right column
 
 **Goal**
@@ -44,6 +50,7 @@ A warning at the top says when the hotkey couldn't be registered.
 - **Work colour**: `workColor`, `#3fb27f` (P67).
 - **Gym colour**: `gymColor`, `#e8853d` (P74).
 - **Food colour**: `foodColor`, `#d9669b` (P74).
+- **Game colour**: `gameColor`, `#e05252` (P114).
 - **Sleep colour**: `sleepColor`, `#e8dcc4` (P106).
 - Each colour has `Reset to default` once changed.
 - **App colours**: picked app colours with a reset each, plus a name box (`App or site, e.g. youtube.com`) and `Add`, for apps not seen yet. Stored as `appColors` (P79).

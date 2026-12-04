@@ -32,8 +32,9 @@ test('a nap with the laptop asleep is a break block the prompt asks about on wak
   expect(gap()!.ended_ms! - at('13:02')).toBeLessThan(5000); // the e2e clock runs on in real time
   await shot(s.prompt, 'prompt-gap');
 
+  // P114: an answer that isn't a keyword leaves it a break.
   await p.getByLabel('Answer').fill('Nap');
-  await p.getByTestId('account-break').click();
+  await p.getByTestId('account-save').click();
   await expect.poll(() => gap()).toMatchObject({ kind: 'break', name: 'Nap' });
   await expect(p).toHaveCount(0); // answered, so nothing is left to ask
 });
@@ -81,7 +82,7 @@ test('asked about all day, a sleep after midnight is a Sleep block, neither work
   await s.debug.setNow(new Date('2026-11-25T00:43:00').getTime());
   await s.debug.simulateResume();
 
-  // Outside work hours (10:00–17:00), so it's Sleep, asked about on wake with a Sleep button.
+  // Outside work hours (10:00–17:00), so it's Sleep, asked about on wake; Save keeps it Sleep (P114).
   const p = s.prompt.getByTestId('prompt-account');
   await expect(p).toContainText('Computer asleep or off · sleep until answered');
   const sleep = () =>
@@ -91,7 +92,7 @@ test('asked about all day, a sleep after midnight is a Sleep block, neither work
   expect(sleep().map((b) => b.started_ms)).toContain(new Date('2026-11-25T00:00:00').getTime());
   await shot(s.prompt, 'prompt-sleep-gap');
   await p.getByLabel('Answer').fill('Slept');
-  await p.getByTestId('account-sleep').click();
+  await p.getByTestId('account-save').click();
   await expect.poll(() => sleep().find((b) => b.started_ms === new Date('2026-11-25T00:00:00').getTime())).toMatchObject({ kind: 'break', tag: 'sleep', name: 'Slept' });
   await expect(p).toHaveCount(0);
 

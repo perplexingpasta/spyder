@@ -24,13 +24,14 @@ test('review opens at 17:00, gates on leftovers, persists and completes', async 
     await left.first().getByLabel('Answer').fill('Planning the week');
     await left.first().getByRole('button', { name: 'Save' }).click();
     await expect(left).toHaveCount(1);
-    await left.first().getByTestId('leftover-break').click();
+    await left.first().getByLabel('Answer').fill('break');
+    await left.first().getByRole('button', { name: 'Save' }).click();
     await expect(d.getByTestId('all-accounted')).toBeVisible();
     await expect(complete).toBeEnabled();
     const named = s.db().prepare('SELECT kind, name FROM sessions ORDER BY started_ms').all();
     expect(named).toEqual([
       { kind: 'open', name: 'Planning the week' },
-      { kind: 'break', name: 'Break' },
+      { kind: 'break', name: 'break' },
     ]);
 
     // A win, an improvement and a KPI value.

@@ -1,6 +1,6 @@
 # Look
 
-Up to date with: P113
+Up to date with: P114
 
 The user-facing choices about how Spyder looks. `design/DESIGN.md` owns the tokens, sizes and anatomy; this page only says what the user can change and what's fixed.
 
@@ -18,7 +18,7 @@ The user-facing choices about how Spyder looks. `design/DESIGN.md` owns the toke
 
 ## Colours
 - **Accent colour** (Settings → Look, default Spyder purple): buttons, selection, toggles, the now line and Productive on the bar, live in every window. One pick serves both themes, and text on it turns dark on a light pick (P93).
-- **Tag colours:** Work green `#3fb27f`, Gym orange `#e8853d`, Food pink `#d9669b`, Sleep beige `#e8dcc4`, each picked in Settings → Look. Breaks stay blue-grey, and blocks not accounted for stay grey (P67, P74, P106).
+- **Tag colours:** Work green `#3fb27f`, Gym orange `#e8853d`, Food pink `#d9669b`, Game red `#e05252`, Sleep beige `#e8dcc4`, each picked in Settings → Look. Breaks stay blue-grey, and blocks not accounted for stay grey (P67, P74, P106, P114).
 - **Productive is green**, the same green as goal met, everywhere it shows (P81).
 - **App colours:** each app or site has one colour across the dashboard (P79, P81):
   - an automatic one, fixed by its name, from 8 colours (colours repeat across apps);

@@ -438,11 +438,65 @@ test('Gym and Food: break tags with their own colours, label and slices (P74)', 
   await shot(d, 'review-pie-gym-food');
 });
 
-test('the prompt’s Break keeps typed text as the break’s answer (P66)', async () => {
+test('an answer that is a tag keyword sets its tag, keeping the typed text; the prompt has one Save (P114)', async () => {
   s = await launch({ scale: 1 });
-  await s.prompt.getByTestId('reminder-start').click();
+  const p = s.prompt;
+  await p.getByTestId('reminder-start').click();
+  const done = () => s!.db().prepare("SELECT kind, tag, name FROM sessions WHERE status = 'done' ORDER BY started_ms").all();
+
   await s.debug.advance(900);
-  await s.prompt.getByLabel('Answer').fill('took a nap');
-  await s.prompt.getByTestId('account-break').click();
-  await expect.poll(() => s!.db().prepare("SELECT kind, name FROM sessions WHERE status = 'done'").all()).toEqual([{ kind: 'break', name: 'took a nap' }]);
+  await expect(p.getByTestId('account-save')).toBeVisible();
+  await expect(p.getByRole('button', { name: 'Break' })).toHaveCount(0);
+  await p.getByLabel('Answer').fill('  Walk ');
+  await expect(p.getByTestId('tag-hint')).toHaveText('→ Break');
+  await shot(p, 'prompt-tag-hint');
+  await p.getByLabel('Answer').press('Enter');
+  await expect.poll(done).toEqual([{ kind: 'break', tag: null, name: 'Walk' }]);
+
+  // The whole answer must match: "dinner walk" is Food, "walk to the shop" is work.
+  for (const [answer, row] of [
+    ['gaming', { kind: 'break', tag: 'game', name: 'gaming' }],
+    ['Dinner Walk', { kind: 'break', tag: 'food', name: 'Dinner Walk' }],
+    ['took a nap', { kind: 'break', tag: 'sleep', name: 'took a nap' }],
+    ['walk to the shop', { kind: 'open', tag: null, name: 'walk to the shop' }],
+  ] as const) {
+    await s.debug.advance(900);
+    await p.getByLabel('Answer').fill(answer);
+    if (row.kind === 'open') await expect(p.getByTestId('tag-hint')).toHaveCount(0);
+    await p.getByLabel('Answer').press('Enter');
+    await expect.poll(() => done().at(-1)).toEqual(row);
+  }
+
+  // Suggestions come from every past answer, breaks too.
+  await s.debug.advance(900);
+  await p.getByLabel('Answer').fill('ga');
+  await expect(p.getByText('ming', { exact: true })).toBeVisible(); // "ga" bold, then the rest
+
+  // Today: the Game block in its colour, and Game in the legend.
+  const d = s.dashboard;
+  await d.evaluate(() => window.spyder.openDashboard('today'));
+  await expect(rows(d, 'gaming').getByTestId('block-tag')).toHaveValue('game');
+  await expect(d.locator('span', { hasText: /^Game$/ }).first()).toBeVisible();
+  await shot(d, 'today-game');
+});
+
+test('Settings → Tag keywords: add and remove words, one tag per word (P114)', async () => {
+  s = await launch();
+  const d = s.dashboard;
+  await d.evaluate(() => window.spyder.openDashboard('settings'));
+  const words = () => (JSON.parse((s!.db().prepare("SELECT value FROM settings WHERE key = 'tagKeywords'").get() as { value: string }).value) as Record<string, string[]>);
+  const game = d.getByTestId('keywords-game');
+  await expect(game.getByTestId('keyword')).toHaveText(['game×', 'gaming×']);
+
+  await game.getByTestId('keyword-add-game').fill('Walk');
+  await game.getByTestId('keyword-add-game').press('Enter');
+  await expect(game).toContainText('“Walk” is already a Break word');
+  await game.getByTestId('keyword-add-game').fill('chess');
+  await game.getByTestId('keyword-add-game').press('Enter');
+  await expect.poll(() => words().game).toEqual(['game', 'gaming', 'chess']);
+  await d.getByTestId('tag-keywords').scrollIntoViewIfNeeded();
+  await shot(d, 'settings-tag-keywords');
+
+  await d.getByTestId('keywords-gym').getByRole('button', { name: 'Remove gym' }).click();
+  await expect.poll(() => words().gym).toEqual([]);
 });

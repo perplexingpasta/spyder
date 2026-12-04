@@ -3,13 +3,13 @@ import type { Settings } from './settings';
 
 export type Kind = 'planned' | 'timed' | 'open' | 'break';
 /**
- * P66, P74, P105: a block's tag, apart from its answer. Work is kind 'open'; Break, Gym, Food and Sleep are kind
- * 'break', with Gym, Food and Sleep named in `sessions.tag`. Gym and Food count as break time; Sleep counts as
- * neither work nor break.
+ * P66, P74, P105, P114: a block's tag, apart from its answer. Work is kind 'open'; Break, Gym, Food, Game and Sleep
+ * are kind 'break', with Gym, Food, Game and Sleep named in `sessions.tag`. Gym, Food and Game count as break time;
+ * Sleep counts as neither work nor break.
  */
-export type Tag = 'work' | 'break' | 'gym' | 'food' | 'sleep';
-export const TAGS: Tag[] = ['work', 'break', 'gym', 'food', 'sleep'];
-export const TAG_LABEL: Record<Tag, string> = { work: 'Work', break: 'Break', gym: 'Gym', food: 'Food', sleep: 'Sleep' };
+export type Tag = 'work' | 'break' | 'gym' | 'food' | 'game' | 'sleep';
+export const TAGS: Tag[] = ['work', 'break', 'gym', 'food', 'game', 'sleep'];
+export const TAG_LABEL: Record<Tag, string> = { work: 'Work', break: 'Break', gym: 'Gym', food: 'Food', game: 'Game', sleep: 'Sleep' };
 /** A block's tag from its stored kind and `sessions.tag`. */
 export const tagOf = (x: { kind: string; tag?: string | null }): Tag => (x.kind === 'break' ? ((x.tag as Tag | null | undefined) ?? 'break') : 'work');
 /** P75: the user's own rating of a work block, picked in the prompt or on Today. */

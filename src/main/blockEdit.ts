@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { alikeRuns, dayLog, neighbours } from '../core/aggregate';
 import { dateKey } from '../core/schedule';
+import { keywordTag } from '../core/tagKeywords';
 import { TAG_LABEL, tagOf, type Efficiency, type EngineError, type Tag } from '../core/types';
 import type { AppCtx } from './context';
 import type { Db, Row } from './db/db';
@@ -87,9 +88,10 @@ export class BlockEditor {
 
   /**
    * P95: untracked time in [startMs, endMs) becomes one ended block with `answer` and `tag` (a work block needs an
-   * answer). Refused if any of it already belongs to a block or hasn't happened yet.
+   * answer; an answer that is a tag keyword sets that tag, P114). Refused if any of it already belongs to a block or
+   * hasn't happened yet.
    */
-  fill(startMs: number, endMs: number, answer: string | null, tag: Tag): EditResult {
+  fill(startMs: number, endMs: number, answer: string | null, asked: Tag): EditResult {
     const now = this.app.clock.now();
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs - startMs < 1000) return invalid('Pick a span of time');
     if (endMs > now) return invalid('Only time that has passed can be accounted for');
@@ -101,7 +103,8 @@ export class BlockEditor {
     );
     if (taken) return invalid('Some of that time already belongs to a block');
     const text = answer?.trim() || null;
-    if (tag === 'work' && text === null) return invalid('Say what you did, or pick Break');
+    const tag = keywordTag(text, this.app.settings.tagKeywords) ?? asked;
+    if (tag === 'work' && text === null) return invalid('Say what you did');
     const id = randomUUID();
     insertEndedBlock(this.db, { id, segmentId: randomUUID(), startMs, endMs, tag, name: text, createdMs: now });
     // Undo hides the new block again, so its time is untracked as before.
@@ -125,9 +128,9 @@ export class BlockEditor {
     if (tags.has('work') && tags.size > 1) return invalid('A break can’t be merged with work blocks. Change their tags first.');
     if (tags.size > 1) return invalid('Blocks with different tags can’t be merged. Change their tags first.');
     const tag = rowTag(rows[0]);
-    // A work block needs an answer; a break, gym or food block may have none (P66, P74).
+    // A work block needs an answer; a break, gym, food or game block may have none (P66, P74, P114).
     const text = answer?.trim() || null;
-    if (tag === 'work' && text === null) return invalid('Say what you did, or pick Break');
+    if (tag === 'work' && text === null) return invalid('Say what you did');
     const name = text ?? BREAK_NAME;
     const { mergeId, ...moved } = this.db.transaction(() => this.combine(rows, name));
     return this.finish({ id: randomUUID(), blocks: rows, ...moved, dates: [date], madeMerges: [mergeId] }, `Merged ${rows.length} blocks into “${text ?? TAG_LABEL[tag]}”`);
@@ -240,7 +243,7 @@ export class BlockEditor {
     } else {
       this.db.run(`UPDATE sessions SET name = CASE WHEN kind = 'break' AND name = ? THEN NULL ELSE name END, kind = 'open', tag = NULL WHERE id ${list}`, BREAK_NAME, ...rowIds);
     }
-    const as: Record<Tag, string> = { work: 'work', break: 'a break', gym: 'gym', food: 'food', sleep: 'sleep' };
+    const as: Record<Tag, string> = { work: 'work', break: 'a break', gym: 'gym', food: 'food', game: 'game', sleep: 'sleep' };
     const message = rows.length === 1 ? `“${answerOf(rows[0])}” is now ${as[tag]}` : `Tagged ${rows.length} blocks ${TAG_LABEL[tag]}`;
     return this.finish({ id: randomUUID(), blocks: rows, segments: [], flags: [], dates: [...new Set(rows.map((r) => dateKey(r.started_ms as number)))] }, message);
   }

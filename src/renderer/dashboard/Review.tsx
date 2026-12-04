@@ -5,8 +5,7 @@ import type { DaySummary } from '../../core/aggregate';
 import { fmtDuration, fmtTime } from '../../core/format';
 import type { Kpi, ReviewItem } from '../../core/review';
 import type { WorkoutDay, WorkoutField } from '../../core/workout';
-import type { Tag } from '../../core/types';
-import { AnswerInput, Btn, inputCls, WrapInput } from '../ui/controls';
+import { AnswerInput, Btn, inputCls, TagHint, useKeywordTag, WrapInput } from '../ui/controls';
 import { Timeline } from './Timeline';
 import { TimeSplit } from './TimeSplit';
 import { Card, TopBar, useLoader } from './parts';
@@ -141,10 +140,11 @@ function Leftovers({ s, onChanged }: { s: DaySummary; onChanged: () => Promise<v
 function LeftoverRow({ id, startMs, endMs, sec, onChanged }: { id: string; startMs: number; endMs: number; sec: number; onChanged: () => Promise<void> }) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  // Save makes it a work block; Break a break, keeping any typed text (P66).
-  const save = async (tag: Tag) => {
-    if (tag === 'work' && !text.trim()) return setError('Say what you did, or pick Break');
-    const r = await window.spyder.answerBlocks([{ id, answer: text.trim() || null, tag }]);
+  // Save makes it a work block, or sets a keyword's tag (P114).
+  const kw = useKeywordTag(text);
+  const save = async () => {
+    if (!text.trim()) return setError('Say what you did');
+    const r = await window.spyder.answerBlocks([{ id, answer: text.trim() }]);
     if ('error' in r) return setError(r.message);
     await onChanged();
   };
@@ -155,13 +155,11 @@ function LeftoverRow({ id, startMs, endMs, sec, onChanged }: { id: string; start
       </div>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <AnswerInput value={text} onChange={setText} onEnter={() => void save('work')} />
+          <AnswerInput value={text} onChange={setText} onEnter={() => void save()} />
         </div>
-        <Btn variant="primary" disabled={!text.trim()} onClick={() => void save('work')}>
+        <TagHint tag={kw} />
+        <Btn variant="primary" disabled={!text.trim()} onClick={() => void save()}>
           Save
-        </Btn>
-        <Btn data-testid="leftover-break" onClick={() => void save('break')}>
-          Break
         </Btn>
       </div>
       {error && <div className="mt-1 text-[12px] text-red">{error}</div>}

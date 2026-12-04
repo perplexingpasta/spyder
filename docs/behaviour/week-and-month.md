@@ -1,6 +1,6 @@
 # Week and Month
 
-Up to date with: P113
+Up to date with: P114
 
 The Trends pages. Their charts' look is in `design/DESIGN.md` (P56).
 
@@ -14,7 +14,7 @@ The top bar's arrows move a week at a time.
 - **Time by day:** one stacked bar per day (P38):
   - work time is split by the category of the activity it overlaps (productive, neutral, uncategorized, distracting);
   - work time with no activity counts as productive;
-  - break time (Gym and Food included) is stacked on top;
+  - break time (Gym, Food and Game included) is stacked on top (P114);
   - a bar's total = work + break, and Sleep isn't in it (P74, P105);
   - a mark shows on days that met the goal.
 - **Apps & sites:** the week's top 10, over work hours, each row tinted in its app colour (P81).
