@@ -347,6 +347,25 @@ describe('game (P114)', () => {
   });
 });
 
+describe('blocks over time asleep or off (P116)', () => {
+  it('count as nothing until answered, then by their tag', () => {
+    const d = fixture();
+    const base = daySummary('2026-11-24', d, rules, S);
+    d.sessions.push({ ...ses('Z', 'open', null, at(18), at(20)), asleep: true });
+    d.segments.push({ sessionId: 'Z', startMs: at(18), endMs: at(20) });
+    const s = daySummary('2026-11-24', d, rules, S);
+    expect([s.workSec, s.productiveSec, s.breakSec]).toEqual([base.workSec, base.productiveSec, base.breakSec]);
+    expect(s.sessions.find((x) => x.id === 'Z')).toMatchObject({ tag: 'work', name: null, asleep: true });
+    expect(timeSplit(s).find((p) => p.key === 'work')).toEqual(timeSplit(base).find((p) => p.key === 'work'));
+    expect(timeSplit(s).find((p) => p.key === 'unanswered')!.sec).toBe((timeSplit(base).find((p) => p.key === 'unanswered')?.sec ?? 0) + 7200);
+
+    d.sessions = d.sessions.map((x) => (x.id === 'Z' ? { ...x, name: 'Meeting' } : x));
+    const answered = daySummary('2026-11-24', d, rules, S);
+    expect(answered.workSec).toBe(base.workSec + 7200);
+    expect(answered.sessions.find((x) => x.id === 'Z')!.asleep).toBe(false);
+  });
+});
+
 describe('sleep (P105)', () => {
   it('is neither work nor break time, and gets its own slice of where the day went', () => {
     const d = fixture();

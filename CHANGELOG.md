@@ -7,6 +7,20 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-04: Time asleep or off is asked about, not prefilled (P116)
+
+**What**
+- When the laptop slept or Spyder wasn't running while blocks ran, that time is now a block **not accounted for** instead of a break (or Sleep block) reading "Computer asleep or off". The prompt asks about it on return with the hint "Computer asleep or off", and your answer decides the tag ("sleeping" → Sleep, "walk" → Break, anything else → Work).
+- Until answered it counts as nothing: no work, productive, break or sleep time, so a nap or a night can't fill your goal. It shows under Not accounted for and is a review leftover.
+- Unanswered ones are still asked about after a restart.
+
+**Why**
+The user wants to say what that time was themselves when they're back.
+
+**If you pull this**
+- Migration 015 adds `sessions.asleep` (1 = made over time asleep or off) and marks the older "Computer asleep or off" blocks.
+- `insertGapBlock` rows no longer carry `name` or `tag`; `repo.pendingBlocks` takes no gap list and returns `asleep`. The prompt's `gap`/`sleep` block flags are now just `gap`, and `SLEEP_GAP_HINT` is gone.
+
 ## 2026-12-04: Keywords that match the start of an answer: dev* is a break (P115)
 
 **What**

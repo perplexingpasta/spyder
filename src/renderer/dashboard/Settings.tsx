@@ -57,7 +57,7 @@ export function Settings() {
                   onChange={(v) => void set({ trackFromStartup: v })}
                 />
               </Field>
-              <Field label="Ask about time asleep or off" hint="while blocks ran; outside work hours it becomes Sleep">
+              <Field label="Ask about time asleep or off" hint="while blocks ran; All day asks about outside work hours too">
                 <Segmented
                   testId="set-asleepScope"
                   value={s.asleepScope}

@@ -68,7 +68,9 @@ function applyOne(db: Db, e: DbEffect): void {
       db.run('DELETE FROM sessions WHERE id = ?', e.id);
       return;
     case 'insertGapBlock':
-      insertEndedBlock(db, e.row);
+      // P116: a work block with no answer, marked asleep so it counts as nothing until answered.
+      insertEndedBlock(db, { ...e.row, tag: 'work', name: null });
+      db.run('UPDATE sessions SET asleep = 1 WHERE id = ?', e.row.id);
       return;
   }
 }
@@ -150,20 +152,14 @@ export function upsertOverride(db: Db, o: DayOverride): void {
 // ---- sessions & projects -------------------------------------------------------
 // ---- blocks (ADR-0011: a block is a session row of kind 'open' or 'break') ---------
 /** Ended blocks in [fromMs, toMs) not accounted for yet, oldest first (P60). */
-/** Ended work blocks without an answer, plus the filled gaps in `gapIds` still reading `gapName` (P95). */
-export function pendingBlocks(
-  db: Db,
-  fromMs: number,
-  toMs: number,
-  gapIds: string[] = [],
-  gapName = '',
-): { id: string; start_ms: number; end_ms: number; tag: string | null }[] {
+/** Ended work blocks without an answer; `asleep` marks those over time Spyder was asleep or off (P95, P116). */
+export function pendingBlocks(db: Db, fromMs: number, toMs: number): { id: string; start_ms: number; end_ms: number; asleep: number }[] {
   return db.all(
-    `SELECT id, started_ms AS start_ms, ended_ms AS end_ms, tag FROM sessions
-      WHERE ((kind = 'open' AND name IS NULL) OR (id IN (${gapIds.map(() => '?').join(',')}) AND name = ?))
+    `SELECT id, started_ms AS start_ms, ended_ms AS end_ms, asleep FROM sessions
+      WHERE kind = 'open' AND name IS NULL
         AND status = 'done' AND deleted_ms IS NULL AND ended_ms IS NOT NULL
         AND started_ms >= ? AND started_ms < ? ORDER BY started_ms`,
-    ...gapIds, gapName, fromMs, toMs,
+    fromMs, toMs,
   );
 }
 

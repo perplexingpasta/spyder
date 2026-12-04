@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FRESH_HEARTBEAT_MS, GAP_ANSWER, inLoop, initialState } from './blockEngine';
+import { FRESH_HEARTBEAT_MS, inLoop, initialState } from './blockEngine';
 import { Sim, T } from './engine.testkit';
 import type { EngineState } from './types';
 
@@ -283,21 +283,21 @@ describe('Track from startup (P76)', () => {
   });
 });
 
-describe('time asleep or off becomes break blocks (P95)', () => {
+describe('time asleep or off becomes blocks (P95, P116)', () => {
   function on(at: number) {
     const s = new Sim();
     s.settings.trackFromStartup = true;
     s.send({ type: 'BOOT', heartbeat: null }, at);
     return s;
   }
-  const gaps = (s: Sim, effects = s.log) => s.db('insertGapBlock', effects).map(({ startMs, endMs, name }) => ({ startMs, endMs, name }));
+  const gaps = (s: Sim, effects = s.log) => s.db('insertGapBlock', effects).map(({ startMs, endMs }) => ({ startMs, endMs }));
 
-  it('a nap with the laptop asleep becomes one break block from the sleep to the wake, before the fresh loop', () => {
+  it('a nap with the laptop asleep becomes one block from the sleep to the wake, before the fresh loop', () => {
     const s = on(T(11));
     s.send({ type: 'AWAY_BEGIN', atMs: T(13, 2), reason: 'suspend' }, T(13, 2));
     expect(gaps(s)).toEqual([]);
     s.send({ type: 'AWAY_END' }, T(15, 4));
-    expect(gaps(s, s.fx)).toEqual([{ startMs: T(13, 2), endMs: T(15, 4), name: GAP_ANSWER }]);
+    expect(gaps(s, s.fx)).toEqual([{ startMs: T(13, 2), endMs: T(15, 4) }]);
     expect(s.state.loop!.block.startedMs).toBe(T(15, 4));
   });
 
@@ -306,8 +306,8 @@ describe('time asleep or off becomes break blocks (P95)', () => {
     s.send({ type: 'AWAY_BEGIN', atMs: T(16, 30), reason: 'suspend' }, T(16, 30));
     s.send({ type: 'AWAY_END' }, T(11, 0, 0, 25));
     expect(gaps(s)).toEqual([
-      { startMs: T(16, 30), endMs: T(17), name: GAP_ANSWER },
-      { startMs: T(10, 0, 0, 25), endMs: T(11, 0, 0, 25), name: GAP_ANSWER },
+      { startMs: T(16, 30), endMs: T(17) },
+      { startMs: T(10, 0, 0, 25), endMs: T(11, 0, 0, 25) },
     ]);
 
     const w = on(T(16, 0, 0, 27)); // Friday afternoon to Saturday
@@ -327,7 +327,7 @@ describe('time asleep or off becomes break blocks (P95)', () => {
     const s = on(T(10, 7));
     for (let t = T(10, 7); t <= T(10, 10); t += 15_000) s.tick(t);
     s.tick(T(13));
-    expect(gaps(s, s.fx)).toEqual([{ startMs: T(10, 10), endMs: T(13), name: GAP_ANSWER }]);
+    expect(gaps(s, s.fx)).toEqual([{ startMs: T(10, 10), endMs: T(13) }]);
   });
 
   it('Spyder not running is filled too, with or without Track from startup', () => {
@@ -339,7 +339,7 @@ describe('time asleep or off becomes break blocks (P95)', () => {
       const r = new Sim();
       r.settings.trackFromStartup = trackFromStartup;
       r.send({ type: 'BOOT', heartbeat: { tsMs: T(10, 30), state: structuredClone(s.state) } }, T(12));
-      expect(gaps(r, r.fx)).toEqual([{ startMs: T(10, 30), endMs: T(12), name: GAP_ANSWER }]);
+      expect(gaps(r, r.fx)).toEqual([{ startMs: T(10, 30), endMs: T(12) }]);
     }
   });
 
@@ -351,7 +351,7 @@ describe('time asleep or off becomes break blocks (P95)', () => {
   });
 });
 
-describe('asked about all day: time asleep or off outside work hours becomes Sleep (P105)', () => {
+describe('asked about all day: time asleep or off outside work hours becomes blocks too (P105, P116)', () => {
   function on(at: number) {
     const s = new Sim();
     s.settings.trackFromStartup = true;
@@ -360,17 +360,17 @@ describe('asked about all day: time asleep or off outside work hours becomes Sle
     return s;
   }
   const gaps = (s: Sim, effects = s.log) =>
-    s.db('insertGapBlock', effects).map(({ startMs, endMs, name, tag }) => ({ startMs, endMs, name, tag }));
+    s.db('insertGapBlock', effects).map(({ startMs, endMs }) => ({ startMs, endMs }));
 
-  it('a night asleep is one Sleep block per day outside work hours; the work-hours parts stay breaks', () => {
+  it('a night asleep is one block per stretch of a day, outside work hours and inside apart', () => {
     const s = on(T(16));
     s.send({ type: 'AWAY_BEGIN', atMs: T(16, 30), reason: 'suspend' }, T(16, 30));
     s.send({ type: 'AWAY_END' }, T(11, 0, 0, 25));
     expect(gaps(s)).toEqual([
-      { startMs: T(16, 30), endMs: T(17), name: GAP_ANSWER, tag: 'break' },
-      { startMs: T(17), endMs: T(0, 0, 0, 25), name: GAP_ANSWER, tag: 'sleep' },
-      { startMs: T(0, 0, 0, 25), endMs: T(10, 0, 0, 25), name: GAP_ANSWER, tag: 'sleep' },
-      { startMs: T(10, 0, 0, 25), endMs: T(11, 0, 0, 25), name: GAP_ANSWER, tag: 'break' },
+      { startMs: T(16, 30), endMs: T(17) },
+      { startMs: T(17), endMs: T(0, 0, 0, 25) },
+      { startMs: T(0, 0, 0, 25), endMs: T(10, 0, 0, 25) },
+      { startMs: T(10, 0, 0, 25), endMs: T(11, 0, 0, 25) },
     ]);
     expect(s.state.loop!.block.startedMs).toBe(T(11, 0, 0, 25));
   });
@@ -379,7 +379,7 @@ describe('asked about all day: time asleep or off outside work hours becomes Sle
     const s = on(T(23, 50));
     s.send({ type: 'AWAY_BEGIN', atMs: T(0, 0, 0, 25), reason: 'suspend' }, T(0, 0, 0, 25));
     s.send({ type: 'AWAY_END' }, T(0, 43, 0, 25));
-    expect(gaps(s)).toEqual([{ startMs: T(0, 0, 0, 25), endMs: T(0, 43, 0, 25), name: GAP_ANSWER, tag: 'sleep' }]);
+    expect(gaps(s)).toEqual([{ startMs: T(0, 0, 0, 25), endMs: T(0, 43, 0, 25) }]);
   });
 
   it('days off are filled whole, one Sleep block each', () => {
@@ -387,10 +387,10 @@ describe('asked about all day: time asleep or off outside work hours becomes Sle
     s.send({ type: 'AWAY_BEGIN', atMs: T(17, 0, 0, 27), reason: 'suspend' }, T(17, 0, 0, 27));
     s.send({ type: 'AWAY_END' }, T(9, 0, 0, 30));
     expect(gaps(s)).toEqual([
-      { startMs: T(17, 0, 0, 27), endMs: T(0, 0, 0, 28), name: GAP_ANSWER, tag: 'sleep' },
-      { startMs: T(0, 0, 0, 28), endMs: T(0, 0, 0, 29), name: GAP_ANSWER, tag: 'sleep' },
-      { startMs: T(0, 0, 0, 29), endMs: T(0, 0, 0, 30), name: GAP_ANSWER, tag: 'sleep' },
-      { startMs: T(0, 0, 0, 30), endMs: T(9, 0, 0, 30), name: GAP_ANSWER, tag: 'sleep' },
+      { startMs: T(17, 0, 0, 27), endMs: T(0, 0, 0, 28) },
+      { startMs: T(0, 0, 0, 28), endMs: T(0, 0, 0, 29) },
+      { startMs: T(0, 0, 0, 29), endMs: T(0, 0, 0, 30) },
+      { startMs: T(0, 0, 0, 30), endMs: T(9, 0, 0, 30) },
     ]);
   });
 
@@ -401,8 +401,8 @@ describe('asked about all day: time asleep or off outside work hours becomes Sle
     r.settings.asleepScope = 'all_day';
     r.send({ type: 'BOOT', heartbeat: { tsMs: T(3, 30, 0, 25), state: structuredClone(s.state) } }, T(11, 0, 0, 25));
     expect(gaps(r, r.fx)).toEqual([
-      { startMs: T(3, 30, 0, 25), endMs: T(10, 0, 0, 25), name: GAP_ANSWER, tag: 'sleep' },
-      { startMs: T(10, 0, 0, 25), endMs: T(11, 0, 0, 25), name: GAP_ANSWER, tag: 'break' },
+      { startMs: T(3, 30, 0, 25), endMs: T(10, 0, 0, 25) },
+      { startMs: T(10, 0, 0, 25), endMs: T(11, 0, 0, 25) },
     ]);
   });
 

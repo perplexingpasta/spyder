@@ -1,6 +1,6 @@
 # The loop and blocks
 
-Up to date with: P115
+Up to date with: P116
 
 How time gets cut into blocks. Words follow `CONTEXT.md`. The prompt that asks about each block is in [prompt.md](prompt.md).
 
@@ -25,9 +25,10 @@ How time gets cut into blocks. Words follow `CONTEXT.md`. The prompt that asks a
 - **Away** (no keyboard or mouse input for `idleThresholdSec`, 5 min by default; or a lock) doesn't stop the loop. The away minutes only show as a hint in the prompt and aren't stored (P7, P61).
 - **Sleep:** with Track from startup on, sleep ends the loop like a shutdown. The block is cut when the laptop sleeps, and a sleep Spyder wasn't told about (no heartbeat for a minute) is treated the same (P76). With it off, sleep is away time inside the block (P61).
 - **Spyder not running** (shutdown, crash) stops the loop at the last heartbeat. A restart within 60 s (such as the auto-install) carries on as if nothing happened (P61).
-- **Time asleep or off is filled in.** When the loop was running and the laptop slept or Spyder wasn't running:
-  - the work-hours part of the gap becomes one break block per day reading `Computer asleep or off` (P95);
-  - with **Ask about time asleep or off** set to `All day` (`asleepScope` = `all_day`; default `Work hours`), the part outside work hours also becomes blocks reading `Computer asleep or off`, one per stretch of a day, tagged **Sleep**. A day off is filled whole, one block per day (P105).
+- **Time asleep or off becomes blocks.** When the loop was running and the laptop slept or Spyder wasn't running:
+  - the work-hours part of the gap becomes one block per day (P95);
+  - with **Ask about time asleep or off** set to `All day` (`asleepScope` = `all_day`; default `Work hours`), the part outside work hours also becomes blocks, one per stretch of a day. A day off is filled whole, one block per day (P105).
+  - These blocks aren't prefilled: they're Work blocks **not accounted for**, but they count as nothing (not work, productive, break or sleep time) until answered. The answer then decides as for any block: `sleeping` → Sleep, `walk` → Break, anything else → Work. Unanswered, they're leftovers like any block (P116).
   - Stretches under a minute are skipped, nothing is filled after Stop, and gaps from before the switch aren't backfilled (P95, P105).
   - The prompt asks about these blocks with the others ([prompt.md](prompt.md)).
 - Spyder never reminds you to take a break (P16).

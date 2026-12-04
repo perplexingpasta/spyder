@@ -72,11 +72,11 @@ A block tagged Break, Gym, Food or Game. It may have an answer (e.g. "walk") or 
 _Avoid_: pause
 
 **Computer asleep or off**:
-Work-hours time when the loop was running but the laptop slept or Spyder wasn't running. It becomes a break block reading "Computer asleep or off", which the prompt asks about on return (P95). Time outside work hours stays untracked, unless Settings asks about it all day: then it becomes a sleep block reading the same (P105).
+Work-hours time when the loop was running but the laptop slept or Spyder wasn't running. It becomes a block not accounted for, which the prompt asks about on return with the hint "Computer asleep or off" (P95). Until answered it counts as nothing: not work, break or sleep time (P116). Time outside work hours stays untracked, unless Settings asks about it all day: then it becomes such blocks too (P105).
 _Avoid_: sleep gap, downtime
 
 **Sleep block**:
-A block tagged Sleep. Spyder makes one for time asleep or off outside work hours when Settings asks about it all day, and any block can be tagged Sleep by hand. It's neither work nor break time and isn't a leftover (P105).
+A block tagged Sleep, by its answer's keyword (e.g. "sleeping") or by hand. It's neither work nor break time and isn't a leftover (P105, P116).
 
 **Away time** (in a block):
 Minutes within a block when the user wasn't at the computer. The loop keeps running; away time is shown as a hint when the block is accounted for and isn't asked about separately.
@@ -135,7 +135,7 @@ _Avoid_: block, alert
 ### Accountability
 
 **Work time**:
-Time in blocks that aren't break blocks, including blocks not yet accounted for.
+Time in blocks that aren't break blocks, including blocks not yet accounted for, except those over time the computer was asleep or off (P116).
 
 **Productive time**:
 Work time minus distraction time.

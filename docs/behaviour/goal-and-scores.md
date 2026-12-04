@@ -1,11 +1,11 @@
 # Goal and scores
 
-Up to date with: P115
+Up to date with: P116
 
 The numbers that judge a day. **Productive time is the headline**: it leads every stat row (Today, Review, Week, Month) (P80, P97). Where each number is shown is on the page for that screen.
 
 ## Productive time and work
-- **Work** = the time of work blocks, the running one and unanswered ones included. Break, Gym, Food and Game count as break time; Sleep counts as neither (P25, P60, P66, P74, P105, P114).
+- **Work** = the time of work blocks, the running one and unanswered ones included, except unanswered blocks over time asleep or off, which count as nothing until answered. Break, Gym, Food and Game count as break time; Sleep counts as neither (P25, P60, P66, P74, P105, P114, P116).
 - **Productive time** = work − time on Distracting apps and sites during work blocks. A block's name alone can't make YouTube time count (P25).
 - **Day score** = productive time ÷ scheduled time. It's blank on a day off (P25, P41). It shows on Review, Week and Month, not Today (P80).
 

@@ -38,10 +38,10 @@ export function loadDayData(db: Db, date: string, nowMs: number): DayData {
       id: string; kind: DayData['sessions'][number]['kind']; name: string | null; project_id: string | null;
       pname: string | null; pcolor: string | null; planned_sec: number | null; status: DayData['sessions'][number]['status'];
       started_ms: number; ended_ms: number | null; end_reason: DayData['sessions'][number]['endReason']; tag: 'gym' | 'food' | 'game' | 'sleep' | null;
-      efficiency: number | null; merged: number;
+      efficiency: number | null; merged: number; asleep: number;
     }>(
       `SELECT s.id, s.kind, s.name, s.project_id, p.name AS pname, p.color AS pcolor, s.planned_sec, s.status,
-              s.started_ms, s.ended_ms, s.end_reason, s.tag, s.efficiency,
+              s.started_ms, s.ended_ms, s.end_reason, s.tag, s.efficiency, s.asleep,
               EXISTS (SELECT 1 FROM merges m WHERE m.keep_id = s.id) AS merged
          FROM sessions s LEFT JOIN projects p ON p.id = s.project_id
         WHERE s.deleted_ms IS NULL
@@ -52,7 +52,7 @@ export function loadDayData(db: Db, date: string, nowMs: number): DayData {
     .map((r) => ({
       id: r.id, kind: r.kind, name: r.name, projectId: r.project_id, projectName: r.pname, projectColor: r.pcolor,
       plannedSec: r.planned_sec, status: r.status, startedMs: r.started_ms, endedMs: r.ended_ms, endReason: r.end_reason, tag: r.tag, efficiency: r.efficiency,
-      merged: !!r.merged,
+      merged: !!r.merged, asleep: !!r.asleep,
     }));
   const ids = sessions.map((s) => s.id);
   const segments = ids.length

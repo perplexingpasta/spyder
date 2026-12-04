@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
-// P95: time Spyder was asleep or off becomes a break block that the prompt asks about, and any untracked span on
-// Today can be accounted for.
+// P95, P116: time Spyder was asleep or off becomes a block not accounted for (counting as nothing until answered) that
+// the prompt asks about, and any untracked span on Today can be accounted for.
 import { expect, test } from '@playwright/test';
 import { launch, shot, type Launched } from './helpers';
 
@@ -10,12 +10,12 @@ test.afterEach(async () => {
   s = undefined;
 });
 
-type Row = { kind: string; name: string | null; started_ms: number; ended_ms: number | null; deleted_ms: number | null };
+type Row = { kind: string; tag: string | null; name: string | null; asleep: number; started_ms: number; ended_ms: number | null; deleted_ms: number | null };
 const blocks = (l: Launched) =>
-  l.db().prepare('SELECT kind, name, started_ms, ended_ms, deleted_ms FROM sessions ORDER BY started_ms').all() as unknown as Row[];
+  l.db().prepare('SELECT kind, tag, name, asleep, started_ms, ended_ms, deleted_ms FROM sessions ORDER BY started_ms').all() as unknown as Row[];
 const at = (hhmm: string) => new Date(`2026-11-24T${hhmm}:00`).getTime();
 
-test('a nap with the laptop asleep is a break block the prompt asks about on wake (P95)', async () => {
+test('a nap with the laptop asleep is a block not accounted for, asked about on wake, counting as nothing until answered (P95, P116)', async () => {
   s = await launch({ now: '2026-11-24T11:00:00', env: { SPYDER_DEFAULTS: JSON.stringify({ trackFromStartup: true }) } });
   await expect.poll(async () => ((await s!.debug.state()).host as { engine: { loop: unknown } }).engine.loop).not.toBeNull();
   // Asleep at once: a jump in the clock while awake would itself look like a missed sleep.
@@ -26,16 +26,27 @@ test('a nap with the laptop asleep is a break block the prompt asks about on wak
   const p = s.prompt.getByTestId('prompt-account');
   await expect(p).toContainText('11:00–13:02');
   await expect(p).toContainText('Computer asleep or off');
-  // Until answered it's a break, so it never counts as work.
-  const gap = () => blocks(s!).find((b) => b.kind === 'break' && b.deleted_ms === null);
-  expect(gap()?.name).toBe('Computer asleep or off');
+  await expect(p).not.toContainText('until answered');
+  await expect(p.getByLabel('Answer')).toHaveValue('');
+  // Not prefilled: a work block with no answer, marked asleep.
+  const gap = () => blocks(s!).find((b) => b.asleep === 1 && b.deleted_ms === null);
+  expect(gap()).toMatchObject({ kind: 'open', tag: null, name: null });
   expect(gap()!.ended_ms! - at('13:02')).toBeLessThan(5000); // the e2e clock runs on in real time
   await shot(s.prompt, 'prompt-gap');
 
-  // P114: an answer that isn't a keyword leaves it a break.
-  await p.getByLabel('Answer').fill('Nap');
+  // Today: not accounted for, and not work time (the 2h asleep add nothing).
+  const d = s.dashboard;
+  await d.evaluate(() => window.spyder.openDashboard('today'));
+  await expect(d.getByTestId('block-row').filter({ hasText: 'Not accounted for' }).first()).toBeVisible();
+  await expect(d.getByTestId('stat-work')).not.toContainText('2h');
+  await shot(d, 'today-asleep-unanswered');
+
+  // Saving needs an answer; a keyword sets its tag, as for any block.
   await p.getByTestId('account-save').click();
-  await expect.poll(() => gap()).toMatchObject({ kind: 'break', name: 'Nap' });
+  await expect(p).toContainText('Say what you did');
+  await p.getByLabel('Answer').fill('took a nap');
+  await p.getByTestId('account-save').click();
+  await expect.poll(() => gap()).toMatchObject({ kind: 'break', tag: 'sleep', name: 'took a nap' });
   await expect(p).toHaveCount(0); // answered, so nothing is left to ask
 });
 
@@ -66,7 +77,7 @@ test('an untracked span on Today can be accounted for, with Undo (P95)', async (
   expect(blocks(s).filter((b) => b.deleted_ms === null)).toEqual([]);
 });
 
-test('asked about all day, a sleep after midnight is a Sleep block, neither work nor break (P105)', async () => {
+test('asked about all day, a sleep after midnight is asked about too; answered "sleeping" it is Sleep, neither work nor break (P105, P116)', async () => {
   s = await launch({ now: '2026-11-24T23:50:00', env: { SPYDER_DEFAULTS: JSON.stringify({ trackFromStartup: true, askReflection: false }) } });
   const d = s.dashboard;
   // The setting: Settings → Blocks & nudges, Work hours (P95) by default.
@@ -82,23 +93,21 @@ test('asked about all day, a sleep after midnight is a Sleep block, neither work
   await s.debug.setNow(new Date('2026-11-25T00:43:00').getTime());
   await s.debug.simulateResume();
 
-  // Outside work hours (10:00–17:00), so it's Sleep, asked about on wake; Save keeps it Sleep (P114).
+  // Outside work hours (10:00–17:00), so asked about only under All day: not accounted for until answered (P116).
   const p = s.prompt.getByTestId('prompt-account');
-  await expect(p).toContainText('Computer asleep or off · sleep until answered');
-  const sleep = () =>
-    s!.db().prepare("SELECT kind, tag, name, started_ms FROM sessions WHERE tag = 'sleep' AND deleted_ms IS NULL ORDER BY started_ms").all() as unknown as {
-      kind: string; tag: string; name: string; started_ms: number;
-    }[];
-  expect(sleep().map((b) => b.started_ms)).toContain(new Date('2026-11-25T00:00:00').getTime());
+  await expect(p).toContainText('Computer asleep or off');
+  const midnight = new Date('2026-11-25T00:00:00').getTime();
+  const after = () => blocks(s!).find((b) => b.started_ms === midnight && b.deleted_ms === null);
+  expect(after()).toMatchObject({ kind: 'open', tag: null, name: null, asleep: 1 });
   await shot(s.prompt, 'prompt-sleep-gap');
-  await p.getByLabel('Answer').fill('Slept');
+  await p.getByLabel('Answer').fill('sleeping');
   await p.getByTestId('account-save').click();
-  await expect.poll(() => sleep().find((b) => b.started_ms === new Date('2026-11-25T00:00:00').getTime())).toMatchObject({ kind: 'break', tag: 'sleep', name: 'Slept' });
+  await expect.poll(after).toMatchObject({ kind: 'break', tag: 'sleep', name: 'sleeping' });
   await expect(p).toHaveCount(0);
 
   // Today: tagged Sleep, in the legend and its own slice, and not counted as break time.
   await d.evaluate(() => window.spyder.openDashboard('today'));
-  const row = d.getByTestId('block-log').locator('[data-testid=block-row]', { hasText: 'Slept' });
+  const row = d.getByTestId('block-log').locator('[data-testid=block-row]', { hasText: 'sleeping' });
   await expect(row.getByTestId('block-tag')).toHaveValue('sleep');
   await expect(d.locator('span', { hasText: /^Sleep$/ }).first()).toBeVisible(); // the timeline legend
   await shot(d, 'today-sleep');

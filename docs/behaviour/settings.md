@@ -1,6 +1,6 @@
 # Settings
 
-Up to date with: P115
+Up to date with: P116
 
 Every card and row of the Settings page, in order, with its key in `src/core/settings.ts`. There's one card per subject. The block length isn't here: it's beside Start in the sidebar (P59, P80).
 
@@ -19,7 +19,7 @@ A warning at the top says when the hotkey couldn't be registered.
 
 **Blocks & nudges** (P80)
 - **Track from startup**: `trackFromStartup`, on (P76, P82; [loop-and-blocks.md](loop-and-blocks.md)).
-- **Ask about time asleep or off**: `Work hours` / `All day`, `asleepScope`, `work_hours` (P105).
+- **Ask about time asleep or off** (`while blocks ran; All day asks about outside work hours too`): `Work hours` / `All day`, `asleepScope`, `work_hours` (P105, P116).
 - **Away after idle**: `idleThresholdSec`, 5 min, at least 1 min (P7, P40).
 - **Keep-working step**: `keepWorkingStepMin`, 30 min, at least 5 (P20).
 - **Nudge after**: `nudgeAfterSec`, 5 min (P13).

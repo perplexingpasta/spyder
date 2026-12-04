@@ -1,6 +1,6 @@
 # Activity, rules and the nudge
 
-Up to date with: P115
+Up to date with: P116
 
 What Spyder records about the apps and sites in front of the user, and how it sorts them. Capture's internals are in `SPYDER_PLAN.md` §9 and ADR-0007 and ADR-0008.
 

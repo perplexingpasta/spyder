@@ -13,6 +13,7 @@ import gadget from './011_gadget.sql?raw';
 import workout from './012_workout.sql?raw';
 import gameTag from './013_game_tag.sql?raw';
 import devKeyword from './014_dev_keyword.sql?raw';
+import asleepBlocks from './015_asleep_blocks.sql?raw';
 import type { Migration } from '../migrate';
 
 export const MIGRATIONS: Migration[] = [
@@ -30,4 +31,5 @@ export const MIGRATIONS: Migration[] = [
   { version: 12, sql: workout },
   { version: 13, sql: gameTag },
   { version: 14, sql: devKeyword },
+  { version: 15, sql: asleepBlocks },
 ];

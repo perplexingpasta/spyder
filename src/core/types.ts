@@ -120,9 +120,6 @@ export interface GapBlockRow {
   segmentId: string;
   startMs: number;
   endMs: number;
-  name: string;
-  /** P105: Sleep outside work hours under `asleepScope` All day; a plain break otherwise. */
-  tag: 'break' | 'sleep';
   createdMs: number;
 }
 export interface AwayInsertRow {
@@ -146,7 +143,7 @@ export type Effect =
   | { db: 'closeSegment'; row: { id: string; endMs: number } }
   /** A block cut before it lasted a second (Stop right after Start): removed, not kept as a 0 s block. */
   | { db: 'discardSession'; id: string }
-  /** P95: an ended break block over time Spyder was asleep or off, asked about on return. */
+  /** P95, P116: an ended block over time Spyder was asleep or off, not accounted for and counting as nothing until answered. */
   | { db: 'insertGapBlock'; row: GapBlockRow }
   /** A block ended; the host shows the accounting prompt (P60). */
   | { blockEnded: string }

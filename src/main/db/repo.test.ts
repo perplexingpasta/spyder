@@ -75,10 +75,10 @@ describe('pendingBlocks (P60)', () => {
     expect(pendingBlocks(db, T(10), T(12)).map((r) => r.id)).toEqual([early, late]);
   });
 
-  it('also lists filled gaps that still read the gap name (P95)', () => {
-    const gap = block(db, { start: T(10), end: T(10, 15), tag: 'break', answer: 'Away' });
-    const named = block(db, { start: T(10, 15), end: T(10, 30), tag: 'break', answer: 'Walk' });
-    expect(pendingBlocks(db, T(10), T(12), [gap, named], 'Away').map((r) => r.id)).toEqual([gap]);
+  it('lists blocks over time asleep or off as unanswered work blocks, marked asleep (P116)', () => {
+    applyDbEffects(db, [{ db: 'insertGapBlock', row: { id: 'gap', segmentId: 'g-gap', startMs: T(10), endMs: T(11), createdMs: T(11) } }]);
+    expect(db.get("SELECT kind, tag, name, asleep FROM sessions WHERE id = 'gap'")).toEqual({ kind: 'open', tag: null, name: null, asleep: 1 });
+    expect(pendingBlocks(db, T(10), T(12))).toEqual([{ id: 'gap', start_ms: T(10), end_ms: T(11), asleep: 1 }]);
   });
 });
 

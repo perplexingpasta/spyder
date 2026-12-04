@@ -85,12 +85,10 @@ type RowAnswer = { text: string; efficiency: Efficiency | null };
 
 /**
  * "What did you do?" for every ended, unanswered block of today (P60). One Save (P114): an answer that is a tag keyword
- * sets that tag, any other answer keeps the block's tag (new blocks are work; a filled gap stays a break or sleep, and
- * may be saved empty).
+ * sets that tag, any other answer makes it work (P116: blocks over time asleep or off too).
  */
 function AccountCard({ p }: { p: AccountVM }) {
   const many = p.blocks.length > 1;
-  const allGaps = p.blocks.every((b) => b.gap);
   const [mode, setMode] = useState<'all' | 'each'>('all');
   const [text, setText] = useState('');
   const [efficiency, setEfficiency] = useState<Efficiency | null>(null);
@@ -104,7 +102,7 @@ function AccountCard({ p }: { p: AccountVM }) {
   };
   // The efficiency goes with it if one is picked (P75); the app drops it on blocks that end up breaks.
   const all = (answer: string) => {
-    if (!answer.trim() && !allGaps) return setError(NEED);
+    if (!answer.trim()) return setError(NEED);
     void send(p.blocks.map((b) => ({ id: b.id, answer: answer.trim() || null, ...(efficiency !== null && { efficiency }) })));
   };
   const row = (id: string): RowAnswer => rows[id] ?? { text: '', efficiency: null };

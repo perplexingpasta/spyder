@@ -1,6 +1,6 @@
 # Review
 
-Up to date with: P115
+Up to date with: P116
 
 The end-of-day page. It opens by itself at the end of work hours, and on the first start of a new day with Track from startup (P62, P76). The top bar's date arrows reach any past day (P52).
 
@@ -18,7 +18,7 @@ The end-of-day page. It opens by itself at the end of work hours, and on the fir
   - empty slices are left out;
   - hovering a slice or legend row shows its share in the middle.
 - A small timeline of the day, with the app track but no names or legend. The App track switch doesn't change it (P77, P85).
-- **Leftover:** the day's ended work blocks with no answer. Each can be answered with Save or Enter (Work, or a tag keyword's tag, with the `→ <tag>` hint) or deleted with `Delete block` (P50, P60, P66, P114).
+- **Leftover:** the day's ended work blocks with no answer, blocks over time asleep or off included (P116). Each can be answered with Save or Enter (Work, or a tag keyword's tag, with the `→ <tag>` hint) or deleted with `Delete block` (P50, P60, P66, P114).
 
 ## Right column
 - `Today's wins` and `How I'll improve` (P24, P100):

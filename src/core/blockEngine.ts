@@ -10,7 +10,7 @@ export const HEARTBEAT_EVERY_MS = 15_000;
 export const FRESH_HEARTBEAT_MS = 60_000;
 export const MIN_BLOCK_SEC = 300;
 export const MAX_BLOCK_SEC = 10_800;
-/** P95: the answer a block over time Spyder was asleep or off starts with. */
+/** P95: the answer blocks over time Spyder was asleep or off started with, before P116 left them unanswered. */
 export const GAP_ANSWER = 'Computer asleep or off';
 /** P95: shorter stretches of a gap aren't worth a block. */
 export const GAP_MIN_MS = 60_000;
@@ -177,26 +177,27 @@ function sleep(r: Run, at: number): void {
 }
 
 /**
- * P95: the work hours between `from` and `to` (Spyder asleep or off while the loop ran) become break blocks, one per
- * day, which the prompt asks about on return. Time outside work hours stays untracked, unless Settings asks about
- * the whole day (P105): then it becomes Sleep blocks too, one for each stretch of a day outside its work hours.
+ * P95: the work hours between `from` and `to` (Spyder asleep or off while the loop ran) become blocks, one per day,
+ * which the prompt asks about on return. Time outside work hours stays untracked, unless Settings asks about the whole
+ * day (P105): then it becomes blocks too, one for each stretch of a day outside its work hours. P116: they're not
+ * accounted for, and count as nothing until answered.
  */
 function fillGap(r: Run, from: number, to: number): void {
   const allDay = r.ctx.settings.asleepScope === 'all_day';
   for (let day = startOfDay(from); day < to; day = addDays(day, 1)) {
     const next = addDays(day, 1);
     const w = r.ctx.window(day);
-    const parts: { startMs: number; endMs: number; tag: 'break' | 'sleep' }[] = [];
-    if (w) parts.push({ startMs: w.startMs, endMs: w.endMs, tag: 'break' });
+    const parts: { startMs: number; endMs: number }[] = [];
+    if (w) parts.push({ startMs: w.startMs, endMs: w.endMs });
     if (allDay) {
-      if (!w) parts.push({ startMs: day, endMs: next, tag: 'sleep' });
-      else parts.push({ startMs: day, endMs: w.startMs, tag: 'sleep' }, { startMs: w.endMs, endMs: next, tag: 'sleep' });
+      if (!w) parts.push({ startMs: day, endMs: next });
+      else parts.push({ startMs: day, endMs: w.startMs }, { startMs: w.endMs, endMs: next });
     }
     for (const p of parts.sort((a, b) => a.startMs - b.startMs)) {
       const startMs = Math.max(from, p.startMs);
       const endMs = Math.min(to, p.endMs);
       if (endMs - startMs < GAP_MIN_MS) continue;
-      r.emit({ db: 'insertGapBlock', row: { id: r.ctx.newId(), segmentId: r.ctx.newId(), startMs, endMs, name: GAP_ANSWER, tag: p.tag, createdMs: r.now } });
+      r.emit({ db: 'insertGapBlock', row: { id: r.ctx.newId(), segmentId: r.ctx.newId(), startMs, endMs, createdMs: r.now } });
     }
   }
 }

@@ -23,6 +23,8 @@ export interface DaySession {
   efficiency?: number | null;
   /** P86: made by a merge that can be unmerged. Left out = no. */
   merged?: boolean;
+  /** P116: made over time Spyder was asleep or off. Left out = no. */
+  asleep?: boolean;
 }
 
 export interface DaySegment {
@@ -96,6 +98,8 @@ export interface SessionLine {
   efficiency: number | null;
   /** P86: made by a merge that can be unmerged. */
   merged: boolean;
+  /** P116: over time asleep or off and not accounted for yet: it counts as nothing until answered. */
+  asleep: boolean;
   startMs: number;
   endMs: number | null;
   /** Time inside this day. */
@@ -222,13 +226,16 @@ export function daySummary(
   const win = data.window;
   const kindOf = new Map(data.sessions.map((s) => [s.id, s.kind]));
   const sleeps = new Set(data.sessions.filter((s) => tagOf(s) === 'sleep').map((s) => s.id));
+  // P116: a block over time asleep or off counts as nothing until it's answered.
+  const idle = (s: DaySession) => !!s.asleep && s.kind !== 'break' && s.name === null;
+  const idles = new Set(data.sessions.filter(idle).map((s) => s.id));
   const segEnd = (g: DaySegment) => g.endMs ?? Math.max(g.startMs, data.nowMs);
 
   // Segments clipped to the day.
   const daySegs = data.segments
     .map((g) => ({ ...g, s: Math.max(g.startMs, d0), e: Math.min(segEnd(g), d1) }))
     .filter((g) => g.e > g.s);
-  const work = daySegs.filter((g) => kindOf.get(g.sessionId) !== 'break');
+  const work = daySegs.filter((g) => kindOf.get(g.sessionId) !== 'break' && !idles.has(g.sessionId));
   // P105: Sleep is a break block that isn't break time.
   const brk = daySegs.filter((g) => kindOf.get(g.sessionId) === 'break' && !sleeps.has(g.sessionId));
 
@@ -302,6 +309,7 @@ export function daySummary(
         tag: tagOf(s),
         efficiency: s.efficiency ?? null,
         merged: s.merged ?? false,
+        asleep: idle(s),
         startMs: s.startedMs,
         endMs: s.endedMs,
         daySec,
@@ -398,13 +406,16 @@ export type TimeSplitKey = 'work' | 'break' | 'gym' | 'food' | 'game' | 'sleep' 
  * for, untracked. Empty parts are dropped.
  */
 export function timeSplit(s: Pick<DaySummary, 'workSec' | 'breakSec' | 'untrackedSec' | 'sessions'>): { key: TimeSplitKey; sec: number }[] {
-  const unanswered = s.sessions.filter((x) => x.kind !== 'break' && x.name === null && !x.running).reduce((t, x) => t + x.daySec, 0);
+  const pending = s.sessions.filter((x) => x.kind !== 'break' && x.name === null && !x.running);
+  const unanswered = pending.reduce((t, x) => t + x.daySec, 0);
+  // P116: unanswered blocks over time asleep or off are in "not accounted for" but were never work time.
+  const unansweredWork = pending.filter((x) => !x.asleep).reduce((t, x) => t + x.daySec, 0);
   const tagged = (t: Tag) => s.sessions.filter((x) => x.tag === t).reduce((n, x) => n + x.daySec, 0);
   const gym = tagged('gym');
   const food = tagged('food');
   const game = tagged('game');
   const parts: { key: TimeSplitKey; sec: number }[] = [
-    { key: 'work', sec: s.workSec - unanswered },
+    { key: 'work', sec: s.workSec - unansweredWork },
     { key: 'break', sec: s.breakSec - gym - food - game },
     { key: 'gym', sec: gym },
     { key: 'food', sec: food },
