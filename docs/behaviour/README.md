@@ -1,6 +1,6 @@
 # Behaviour pages
 
-Up to date with: P118
+Up to date with: P120
 
 These pages say how Spyder behaves **now**, one page per area (ADR-0013). Each fact ends with the decisions it comes from, e.g. `(P59, P76)`.
 

@@ -27,7 +27,10 @@ import { applyGadget, createDashboard, createPrompt, createWidget, QUIET, showWi
 
 // Must happen before whenReady (plan §3).
 app.setName('Spyder');
-app.setAppUserModelId('com.spyder.app');
+// P120: dev and e2e runs get their own ID. A Start menu shortcut made for them (Electron's dev copy names it
+// "Electron") would otherwise share the installed app's ID, and Windows would show it in place of Spyder.
+const APP_ID = app.isPackaged ? 'com.spyder.app' : 'com.spyder.app.dev';
+app.setAppUserModelId(APP_ID);
 // The widget plays the ring chime without a user gesture (plan §12).
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
@@ -64,7 +67,7 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 async function boot(): Promise<void> {
-  log.info(`started ${app.getVersion()}, node ${process.versions.node}, electron ${process.versions.electron}, data ${dataDir}`);
+  log.info(`started ${app.getVersion()}, pid ${process.pid}, node ${process.versions.node}, electron ${process.versions.electron}, data ${dataDir}`);
   const clock = createClock({
     origin: parseLocalIso(process.env.SPYDER_NOW),
     scale: Number(process.env.SPYDER_CLOCK_SCALE ?? 1),
@@ -131,6 +134,7 @@ async function boot(): Promise<void> {
   applyAutostart(ctx);
   applyTheme(ctx);
   addDebugState('host', () => host.debugState());
+  addDebugState('appId', () => APP_ID);
   addDebugState('theme', () => ({ source: nativeTheme.themeSource, dark: nativeTheme.shouldUseDarkColors }));
   addDebugHook('injectActivity', (s: ActivitySample) => host.feedSample(s));
   addDebugHook('setScale', (scale: number) => ctx.clock.setScale(scale));

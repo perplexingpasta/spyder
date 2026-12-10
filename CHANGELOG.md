@@ -7,6 +7,21 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-10: Restart in the tray (P119); dev runs have their own app ID (P120)
+
+**What**
+- The tray menu has a `Restart` item just above `Quit`. It quits Spyder as `Quit` does and starts it again.
+- Searching Start for Spyder opens Spyder again, not bare Electron. Dev and e2e runs now use the Windows app ID `com.spyder.app.dev`, so a Start menu shortcut Electron's dev copy makes (named `Electron`) can't take the installed app's place.
+- The log's startup line now includes the process id (`started 0.2.0, pid 1234, …`).
+
+**Why**
+The user asked for a quick restart. An `Electron` Start menu shortcut made during a dev run carried Spyder's app ID, and Windows showed it instead of Spyder.
+
+**If you pull this**
+- If your Start menu has an `Electron` entry that opens bare Electron, delete `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Electron.lnk`.
+- Dev runs' Windows notifications now belong to `com.spyder.app.dev`, not the installed app.
+- The smoke e2e expects `Restart` in the tray menu and checks the debug state's new `appId`.
+
 ## 2026-12-04: Same as last follows every tag (P118)
 
 **What**

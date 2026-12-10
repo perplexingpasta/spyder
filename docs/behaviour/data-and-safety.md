@@ -1,6 +1,6 @@
 # Data and safety
 
-Up to date with: P118
+Up to date with: P120
 
 Where the user's data lives and how it's protected. Storage design is in ADR-0003, ADR-0004 and ADR-0011.
 
@@ -38,3 +38,5 @@ Where the user's data lives and how it's protected. Storage design is in ADR-000
 ## Startup and test hooks
 - Spyder starts with Windows by default (`autostart`). Only the installed app writes the Run entry, so dev and e2e runs never point it at `electron.exe` (P29, P42).
 - Test hooks stay behind `SPYDER_DEBUG=1`, also in the installed app (P42).
+- The tray's `Restart`, just above `Quit`, quits as `Quit` does and starts Spyder again (P119).
+- The installed app's Windows app ID is `com.spyder.app`; dev and e2e runs use `com.spyder.app.dev`, so a Start menu shortcut made for a dev run (named `Electron`) never shows in place of Spyder (P120).

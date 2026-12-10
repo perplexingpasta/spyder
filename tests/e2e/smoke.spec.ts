@@ -1,10 +1,11 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_RULES, DEFAULT_TITLE_PATTERNS } from '../../src/core/defaults';
 import { DEFAULT_SETTINGS } from '../../src/core/settings';
-import { launch, shot, type Launched } from './helpers';
+import { INSTALLED_EXE, launch, shot, type Launched } from './helpers';
 
 const TABLES = [
   'schema_migrations', 'projects', 'sessions', 'segments', 'away_periods', 'activity', 'distraction_flags',
@@ -35,7 +36,11 @@ test('the log file records the start (P113)', () => {
 test('tray exists', async () => {
   const t = await s.debug.trayInfo();
   expect(t.exists).toBe(true);
-  expect(t.menu).toEqual(['Show widget', "Show How I'll improve", 'Open dashboard', 'Start', 'Quit']);
+  expect(t.menu).toEqual(['Show widget', "Show How I'll improve", 'Open dashboard', 'Start', 'Restart', 'Quit']);
+});
+
+test('dev and e2e runs have their own app ID, so they never take over the Start menu entry (P120)', async () => {
+  expect((await s.debug.state()).appId).toBe(INSTALLED_EXE ? 'com.spyder.app' : 'com.spyder.app.dev');
 });
 
 test('every table exists', async () => {
@@ -76,4 +81,21 @@ test('screenshots', async () => {
   await s.widget.evaluate(() => window.spyder.openDashboard('today'));
   await s.dashboard.waitForTimeout(500);
   await shot(s.dashboard, 'smoke-dashboard');
+});
+
+test("the tray's Restart closes Spyder and starts it again on the same data (P119)", async () => {
+  const r = await launch();
+  const logFile = join(r.dataDir, 'logs', 'spyder.log');
+  const pids = () => [...readFileSync(logFile, 'utf8').matchAll(/ INFO started .*?, pid (\d+),/g)].map((m) => Number(m[1]));
+  expect(pids()).toHaveLength(1);
+  const closed = new Promise<void>((res) => r.app.once('close', () => res()));
+  // The app quits while the click is still answering, so the call itself may fail.
+  expect(await r.debug.trayClick('Restart').catch(() => true)).toBe(true);
+  await closed;
+  await expect.poll(() => (existsSync(logFile) ? pids().length : 0), { timeout: 20_000 }).toBe(2);
+  const [oldPid, newPid] = pids();
+  expect(newPid).not.toBe(oldPid);
+  expect(readFileSync(logFile, 'utf8')).toMatch(/ INFO restart from the tray/);
+  // The new copy isn't Playwright's to close: stop it and its helper processes.
+  execFileSync('taskkill', ['/PID', String(newPid), '/T', '/F']);
 });

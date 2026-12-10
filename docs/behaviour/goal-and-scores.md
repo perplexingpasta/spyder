@@ -1,6 +1,6 @@
 # Goal and scores
 
-Up to date with: P118
+Up to date with: P120
 
 The numbers that judge a day. **Productive time is the headline**: it leads every stat row (Today, Review, Week, Month) (P80, P97). Where each number is shown is on the page for that screen.
 

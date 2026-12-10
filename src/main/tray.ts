@@ -1,6 +1,7 @@
 import { Menu, Tray, nativeImage, app } from 'electron';
 import { join } from 'node:path';
 import type { AppCtx } from './context';
+import { log } from './log';
 import { resourcesDir } from './paths';
 import { openDashboard, showGadget, showWidget } from './windows';
 
@@ -25,6 +26,7 @@ export function createTray(ctx: AppCtx, h: TrayHandlers): Tray {
       { type: 'separator' as const },
       { label: h.loopLabel(), click: h.toggleLoop },
       { type: 'separator' as const },
+      { label: 'Restart', click: restart }, // P119
       { label: 'Quit', click: () => app.quit() },
     ];
     menuLabels = template.flatMap((t) => ('label' in t && t.label ? [t.label] : []));
@@ -35,6 +37,13 @@ export function createTray(ctx: AppCtx, h: TrayHandlers): Tray {
   tray.on('click', () => showWidget(ctx));
   tray.on('right-click', rebuild);
   return tray;
+}
+
+/** P119: quits exactly as Quit does, then starts Spyder again. */
+function restart(): void {
+  log.info('restart from the tray');
+  app.relaunch();
+  app.quit();
 }
 
 let lastTooltip = 'Spyder';
