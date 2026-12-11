@@ -37,7 +37,7 @@ These follow the real platform, never the fake switch, so faking Mac mode on Win
 
 ## Getting it
 - The **Build Mac app** workflow on GitHub builds one app for Intel and Apple-chip Macs, tests the installed app on both, then publishes it to the release `mac-latest`, which is never marked Latest. The download link `https://github.com/perplexingpasta/spyder/releases/download/mac-latest/Spyder-mac.dmg` always serves the newest build (P121).
-- `scripts/install-mac.sh` installs or updates it from one Terminal line (README → Spyder on a Mac). It needs macOS 13 or newer, and it never touches the data folder (P121).
+- `scripts/install-mac.sh` installs or updates it from one Terminal line (README → Spyder on a Mac). It needs macOS 13 or newer, and it never touches the data folder. Before replacing the old app it checks the new one's signature is intact and is Spyder's (`com.spyder.app`), and changes nothing if not. The signature is ad-hoc, so this catches a damaged or altered app, not a swap by someone who controls the release (P121).
 - The app has an ad-hoc signature, not a paid one, so a by-hand install needs Open Anyway once per version (P121).
 
 ## Testing it on Windows

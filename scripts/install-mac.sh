@@ -45,9 +45,19 @@ else
   curl -fL --retry 3 -o "$DMG" "$DMG_URL"
 fi
 
-echo "Copying Spyder into Applications..."
 mkdir -p "$MNT"
 hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MNT" -quiet
+
+# Refuse an app whose signature is broken or isn't Spyder's, before the old app is touched. The signature is ad-hoc,
+# so this catches a damaged or altered app, not a deliberate swap by someone who controls the release.
+echo "Checking the app..."
+id=$(codesign -dv "$MNT/Spyder.app" 2>&1 | sed -n 's/^Identifier=//p' || true)
+if ! codesign --verify --deep --strict "$MNT/Spyder.app" >/dev/null 2>&1 || [ "$id" != "com.spyder.app" ]; then
+  echo "The downloaded app failed its check, so nothing was changed. Try again later, or tell whoever sent you Spyder." >&2
+  exit 1
+fi
+
+echo "Copying Spyder into Applications..."
 rm -rf "$APP"
 ditto "$MNT/Spyder.app" "$APP"
 hdiutil detach "$MNT" -quiet

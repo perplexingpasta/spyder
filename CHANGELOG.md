@@ -7,6 +7,17 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-12: the Mac install script checks the app before installing it (P121)
+
+**What**
+- `scripts/install-mac.sh` checks that the downloaded app's signature is intact and is Spyder's before it replaces the installed app. If the check fails, it changes nothing and says so.
+
+**Why**
+A security review flagged that the script installed whatever it downloaded. The signature is ad-hoc (no paid Apple signing, D7), so this catches a damaged or altered app, not a deliberate swap by someone who controls the release.
+
+**If you pull this**
+- Nothing special. The Build Mac app workflow runs the script, so the check is tested on both chips before publishing.
+
 ## 2026-12-12: Mac packaging, install script and the Build Mac app workflow (P121)
 
 **What**
