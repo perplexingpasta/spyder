@@ -20,6 +20,7 @@ import { startIdle } from './idle';
 import { registerIpc } from './ipc';
 import { isAppUrl } from './paths';
 import { initLog, log } from './log';
+import { captureOn, MAC_MODE } from './platform';
 import { loadSettings } from './settings';
 import { applyTheme } from './theme';
 import { createTray } from './tray';
@@ -30,7 +31,7 @@ app.setName('Spyder');
 // P120: dev and e2e runs get their own ID. A Start menu shortcut made for them (Electron's dev copy names it
 // "Electron") would otherwise share the installed app's ID, and Windows would show it in place of Spyder.
 const APP_ID = app.isPackaged ? 'com.spyder.app' : 'com.spyder.app.dev';
-app.setAppUserModelId(APP_ID);
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID); // Windows-only (P121)
 // The widget plays the ring chime without a user gesture (plan §12).
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
@@ -67,7 +68,7 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 async function boot(): Promise<void> {
-  log.info(`started ${app.getVersion()}, pid ${process.pid}, node ${process.versions.node}, electron ${process.versions.electron}, data ${dataDir}`);
+  log.info(`started ${app.getVersion()}, pid ${process.pid}, ${process.platform} ${process.arch} ${process.getSystemVersion()}${MAC_MODE ? ', mac mode' : ''}, node ${process.versions.node}, electron ${process.versions.electron}, data ${dataDir}`);
   const clock = createClock({
     origin: parseLocalIso(process.env.SPYDER_NOW),
     scale: Number(process.env.SPYDER_CLOCK_SCALE ?? 1),
@@ -156,9 +157,13 @@ async function boot(): Promise<void> {
   });
   const idleSec = startIdle(ctx, host);
   host.boot();
-  // SPYDER_CAPTURE=0 (e2e) keeps the real foreground window out of scripted scenarios.
+  // SPYDER_CAPTURE=0 (e2e) keeps the real foreground window out of scripted scenarios. Mac mode never captures (P121):
+  // the tracker exists for the debug hooks, but start() (which forks the x-win probe) never runs.
   tracker = new Tracker(ctx, host, idleSec);
-  if (process.env.SPYDER_CAPTURE !== '0') tracker.start();
+  const capture = captureOn(MAC_MODE, process.env);
+  if (capture) tracker.start();
+  addDebugState('macMode', () => MAC_MODE);
+  addDebugState('capture', () => capture);
   const t = tracker;
   addDebugState('tracker', () => t.debugState());
   addDebugHook('flush', () => {

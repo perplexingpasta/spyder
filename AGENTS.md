@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Spyder is a personal Windows app (Electron + React + TypeScript) that runs back-to-back blocks (15 min by default) from Start and asks what each one was spent on (ADR-0011). All 8 build phases are done; work since then is tracked as product decisions (P43 onward). P58–P65 replaced sessions with blocks.
+Spyder is a personal Windows app with a Mac version (P121, ADR-0014) (Electron + React + TypeScript) that runs back-to-back blocks (15 min by default) from Start and asks what each one was spent on (ADR-0011). All 8 build phases are done; work since then is tracked as product decisions (P43 onward). P58–P65 replaced sessions with blocks.
 
 ## Sources of truth
 
@@ -16,7 +16,7 @@ Each one owns its own subject. Update the owner, and point to it from elsewhere.
 ## Code map
 
 - `src/core/`: **pure** logic. The block engine (`blockEngine.ts`) is a reducer `reduce(state, event, ctx) → { state, effects }`. It also holds schedule, nudge, categorize, title patterns, aggregation, streaks, trends, CSV, and the view models (`widgetView`, `promptView`). Unit-tested with Vitest next to each file.
-- `src/main/`: the Electron main process. `engineHost.ts` owns engine state, runs the tick and carries out effects. `idle.ts` turns powerMonitor into away events. `capture/` + `tracker.ts` sample the foreground app every 2 s. `db/` is `node:sqlite`, `report.ts` builds the dashboard data, `export.ts` writes xlsx/CSV, and `debug.ts` holds the test hooks.
+- `src/main/`: the Electron main process. `engineHost.ts` owns engine state, runs the tick and carries out effects. `idle.ts` turns powerMonitor into away events. `capture/` + `tracker.ts` sample the foreground app every 2 s. `db/` is `node:sqlite`, `report.ts` builds the dashboard data, `export.ts` writes xlsx/CSV, and `debug.ts` holds the test hooks. `platform.ts` holds Mac mode (P121).
 - `src/preload/`: `window.spyder`, the only bridge from renderer to main (`api.d.ts` is the contract).
 - `src/renderer/`: one bundle, routed by URL hash: `#/widget`, `#/prompt`, `#/gadget`, `#/dashboard/<page>/<date?>`.
 - `src/native/UrlHelper.cs`: reads Chrome's address bar over UI Automation (ADR-0008), plus one-shot window modes: `focus` (P71), `back` (P83) and `desktop` (P107, ADR-0012).
@@ -50,6 +50,7 @@ Time-dependent behavior is tested by controlling the clock, not by waiting:
 - `SPYDER_NOW` (fixed start, ISO local time)
 - `SPYDER_CLOCK_SCALE` (e.g. `600`)
 - `SPYDER_DATA_DIR` (throwaway DB)
+- `SPYDER_FAKE_MAC=1` (debug only: Mac mode on Windows, P121)
 - `SPYDER_DEBUG=1` (exposes `window.spyder.debug`: `advance`, `setNow`, `simulateIdle`, `simulateSuspend`, `injectActivity`, …)
 
 The e2e helper also sets `SPYDER_CAPTURE=0` and `SPYDER_FAKE_IDLE=1`, so the real desktop can't disturb tests. It sets `SPYDER_QUIET=1` too, so tests can't disturb the desktop: windows are invisible and click-through, never take focus, and system toasts are skipped (still counted). Focus handover (P71) therefore goes untested; set `SPYDER_E2E_SHOW=1` to watch a run with real windows. It also sets `SPYDER_DEFAULTS` (JSON first-run settings, debug only) to Track from startup off, the bar on the workday % and the midnight card (P98) off, so specs start from the work-hours loop; pass `env: { SPYDER_DEFAULTS: '{}' }` to get the real defaults (P82).

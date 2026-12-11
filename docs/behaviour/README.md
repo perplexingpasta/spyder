@@ -1,6 +1,6 @@
 # Behaviour pages
 
-Up to date with: P120
+Up to date with: P121
 
 These pages say how Spyder behaves **now**, one page per area (ADR-0013). Each fact ends with the decisions it comes from, e.g. `(P59, P76)`.
 
@@ -9,7 +9,7 @@ These pages say how Spyder behaves **now**, one page per area (ADR-0013). Each f
 - **If a page and the log disagree,** stop and ask the user.
 - Terms come from `CONTEXT.md`; the look comes from `design/DESIGN.md`. Pages link to them instead of repeating them.
 
-Spyder is a personal, Windows-only accountability app with no AI (P1).
+Spyder is a personal accountability app with no AI, built for Windows (P1), with a Mac version (P121).
 
 ## Pages
 - [loop-and-blocks.md](loop-and-blocks.md): Start and Stop, block length, Track from startup, work hours and the end of the day, Keep working, away, asleep or off, tags.
@@ -20,6 +20,7 @@ Spyder is a personal, Windows-only accountability app with no AI (P1).
 - [today.md](today.md), [review.md](review.md), [week-and-month.md](week-and-month.md), [visualizer.md](visualizer.md): the dashboard pages.
 - [activity-and-rules.md](activity-and-rules.md): capture, browsers, never-tracked apps, categories, the Rules page, To sort, the nudge.
 - [gadget.md](gadget.md): the "How I'll improve" gadget.
+- [mac.md](mac.md): what the Mac version has and lacks.
 - [settings.md](settings.md): every Settings card and row, in order, with its key.
 - [export.md](export.md): the Excel and CSV export.
 - [data-and-safety.md](data-and-safety.md): the data folder, backups and restore, the error log, the old-data conversion.

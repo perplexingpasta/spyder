@@ -1,6 +1,6 @@
 # Today
 
-Up to date with: P120
+Up to date with: P121
 
 The dashboard's first page: one day, core first (P55). The top bar's date arrows reach any past day (P52). Sections from top to bottom:
 

@@ -7,6 +7,22 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-12: Mac mode in the main process (P121)
+
+**What**
+- New **Mac mode** (`src/main/platform.ts`): on a Mac, Spyder records no activity, never shows the gadget and skips the Windows app ID. The tray menu has no `Show How I'll improve` there.
+- The tray menu's `Start` / `Stop` now follows the loop as soon as it starts or stops, not only on a right-click (on every platform).
+- The error log's start line names the platform, chip and OS version, plus `mac mode` when it's on.
+- New behaviour page `docs/behaviour/mac.md`; P121 is in the decision log.
+
+**Why**
+Phase 1 of `docs/MAC-PLAN.md`: the Mac version for a friend's MacBook. A Mac opens the tray menu on a plain click, so the menu must already be current.
+
+**If you pull this**
+- New debug-only env var `SPYDER_FAKE_MAC=1` (with `SPYDER_DEBUG=1`) turns Mac mode on under Windows. New spec `tests/e2e/mac.spec.ts`.
+- Debug state has two new keys, `macMode` and `capture`.
+- `smoke.spec.ts` "tray exists" now expects `Stop` (Track from startup runs the loop at launch).
+
 ## 2026-12-12: the Mac plan, checked against the code and current docs (P121)
 
 **What**

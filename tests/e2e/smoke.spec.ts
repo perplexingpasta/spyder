@@ -36,7 +36,8 @@ test('the log file records the start (P113)', () => {
 test('tray exists', async () => {
   const t = await s.debug.trayInfo();
   expect(t.exists).toBe(true);
-  expect(t.menu).toEqual(['Show widget', "Show How I'll improve", 'Open dashboard', 'Start', 'Restart', 'Quit']);
+  // Track from startup (a real default, P82) has the loop running, and the menu follows it at once (P121, C23).
+  expect(t.menu).toEqual(['Show widget', "Show How I'll improve", 'Open dashboard', 'Stop', 'Restart', 'Quit']);
 });
 
 test('dev and e2e runs have their own app ID, so they never take over the Start menu entry (P120)', async () => {

@@ -6,6 +6,7 @@ import { GADGET_DEFAULT, GADGET_MIN } from '../core/gadget';
 import { helperPath } from './capture/chromeUrl';
 import type { AppCtx } from './context';
 import { log } from './log';
+import { MAC_MODE } from './platform';
 import { rendererUrl } from './paths';
 import { saveSettings } from './settings';
 import { applyStyleTo, titleBarOverlay } from './theme';
@@ -355,7 +356,7 @@ export function createGadget(ctx: AppCtx): BrowserWindow {
 
 /** Shown iff the setting is on and it wasn't minimized to the tray; created the first time it's needed. */
 export function applyGadget(ctx: AppCtx): void {
-  const show = ctx.settings.gadget && !ctx.settings.gadgetHidden;
+  const show = ctx.settings.gadget && !ctx.settings.gadgetHidden && !MAC_MODE; // no gadget on a Mac (P121)
   const g = ctx.gadget && !ctx.gadget.isDestroyed() ? ctx.gadget : null;
   if (!show) return void g?.hide();
   if (!g) {
