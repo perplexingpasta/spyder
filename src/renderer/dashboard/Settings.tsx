@@ -8,7 +8,7 @@ import { TAG_LABEL } from '../../core/types';
 import type { ScheduleRow, SettingsVM } from '../../preload/api';
 import { Btn, inputCls } from '../ui/controls';
 import { ExportButton } from './Export';
-import { applyGlassTint, applyTagColors, Card, Segmented, Toggle, TopBar, useLoader } from './parts';
+import { applyGlassTint, applyTagColors, Card, MAC, Segmented, Toggle, TopBar, useLoader } from './parts';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0];
 const DAY_NAME = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -68,7 +68,8 @@ export function Settings() {
                   onChange={(v) => void set({ asleepScope: v })}
                 />
               </Field>
-              <div className="grid grid-cols-2 gap-x-6">
+              {/* P121: on a Mac these two are the card's last row, so neither has a line under it. */}
+              <div className={clsx('grid grid-cols-2 gap-x-6', MAC && '[&>*]:border-0')}>
                 <Field label="Away after idle" hint="shown as a hint">
                   <NumberInput
                     testId="set-idleThresholdSec"
@@ -87,35 +88,40 @@ export function Settings() {
                     onCommit={(v) => void set({ keepWorkingStepMin: v })}
                   />
                 </Field>
-                <Field label="Nudge after">
-                  <NumberInput
-                    testId="set-nudgeAfterSec"
-                    value={s.nudgeAfterSec / 60}
-                    min={0.5}
-                    step={0.5}
-                    unit="min"
-                    onCommit={(v) => void set({ nudgeAfterSec: v * 60 })}
-                  />
-                </Field>
-                <Field label="Repeat nudge">
-                  <NumberInput
-                    testId="set-nudgeRepeatSec"
-                    value={s.nudgeRepeatSec / 60}
-                    min={0.5}
-                    step={0.5}
-                    unit="min"
-                    onCommit={(v) => void set({ nudgeRepeatSec: v * 60 })}
-                  />
-                </Field>
-                <Field label="Distraction reset">
-                  <NumberInput
-                    testId="set-nudgeResetSec"
-                    value={s.nudgeResetSec}
-                    min={5}
-                    unit="sec"
-                    onCommit={(v) => void set({ nudgeResetSec: v })}
-                  />
-                </Field>
+                {/* P121: nudges need activity, so Mac mode has none. */}
+                {!MAC && (
+                  <>
+                    <Field label="Nudge after">
+                      <NumberInput
+                        testId="set-nudgeAfterSec"
+                        value={s.nudgeAfterSec / 60}
+                        min={0.5}
+                        step={0.5}
+                        unit="min"
+                        onCommit={(v) => void set({ nudgeAfterSec: v * 60 })}
+                      />
+                    </Field>
+                    <Field label="Repeat nudge">
+                      <NumberInput
+                        testId="set-nudgeRepeatSec"
+                        value={s.nudgeRepeatSec / 60}
+                        min={0.5}
+                        step={0.5}
+                        unit="min"
+                        onCommit={(v) => void set({ nudgeRepeatSec: v * 60 })}
+                      />
+                    </Field>
+                    <Field label="Distraction reset">
+                      <NumberInput
+                        testId="set-nudgeResetSec"
+                        value={s.nudgeResetSec}
+                        min={5}
+                        unit="sec"
+                        onCommit={(v) => void set({ nudgeResetSec: v })}
+                      />
+                    </Field>
+                  </>
+                )}
               </div>
             </Card>
             <TagKeywords words={s.tagKeywords} onChange={(tagKeywords) => void set({ tagKeywords })} />
@@ -140,9 +146,12 @@ export function Settings() {
               <Field label="Ask about the day at midnight" hint="wins and how you'll improve, for the day that ended">
                 <Toggle testId="set-askReflection" label="Ask about the day at midnight" on={s.askReflection} onChange={(v) => void set({ askReflection: v })} />
               </Field>
-              <Field label="How I'll improve gadget" hint="on your desktop, never over your apps">
-                <Toggle testId="set-gadget" label="How I'll improve gadget" on={s.gadget} onChange={(v) => void set({ gadget: v })} />
-              </Field>
+              {/* P121: no gadget on a Mac. */}
+              {!MAC && (
+                <Field label="How I'll improve gadget" hint="on your desktop, never over your apps">
+                  <Toggle testId="set-gadget" label="How I'll improve gadget" on={s.gadget} onChange={(v) => void set({ gadget: v })} />
+                </Field>
+              )}
               {/* P108: one switch for all of efficiency (P75). */}
               <Field
                 label="Efficiency"
@@ -176,27 +185,30 @@ export function Settings() {
                   onChange={(v) => void set({ font: v })}
                 />
               </Field>
-              <Field label="Glass tint" hint="clear to solid">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="range"
-                    data-testid="set-glassTint"
-                    aria-label="Glass tint"
-                    min={0}
-                    max={100}
-                    step={5}
-                    value={s.glassTint}
-                    onChange={(e) => void set({ glassTint: Number(e.target.value) })}
-                    className="w-24 cursor-pointer accent-accent"
-                  />
-                  <span className="w-10 text-[12px] text-muted tabular">{s.glassTint} %</span>
-                  {s.glassTint !== DEFAULT_SETTINGS.glassTint && (
-                    <Btn size="sm" variant="ghost" data-testid="reset-glassTint" title="Reset to default" onClick={() => void set({ glassTint: DEFAULT_SETTINGS.glassTint })}>
-                      Reset
-                    </Btn>
-                  )}
-                </div>
-              </Field>
+              {/* P121: no glass on a Mac (C22); the saved tint still applies. */}
+              {!MAC && (
+                <Field label="Glass tint" hint="clear to solid">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="range"
+                      data-testid="set-glassTint"
+                      aria-label="Glass tint"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={s.glassTint}
+                      onChange={(e) => void set({ glassTint: Number(e.target.value) })}
+                      className="w-24 cursor-pointer accent-accent"
+                    />
+                    <span className="w-10 text-[12px] text-muted tabular">{s.glassTint} %</span>
+                    {s.glassTint !== DEFAULT_SETTINGS.glassTint && (
+                      <Btn size="sm" variant="ghost" data-testid="reset-glassTint" title="Reset to default" onClick={() => void set({ glassTint: DEFAULT_SETTINGS.glassTint })}>
+                        Reset
+                      </Btn>
+                    )}
+                  </div>
+                </Field>
+              )}
               <Field label="Bar percent" hint="work hours passed, or goal reached">
                 <Segmented
                   testId="set-barPercent"
@@ -252,35 +264,38 @@ export function Settings() {
                   </div>
                 </Field>
               ))}
-              <AppColors picked={s.appColors} onChange={(appColors) => void set({ appColors })} />
+              {!MAC && <AppColors picked={s.appColors} onChange={(appColors) => void set({ appColors })} />}
             </Card>
-            <Card title="Tracking">
-              <Field label="Sample the active window every">
-                <NumberInput
-                  testId="set-sampleIntervalSec"
-                  value={s.sampleIntervalSec}
-                  min={1}
-                  unit="sec"
-                  onCommit={(v) => void set({ sampleIntervalSec: v })}
-                />
-              </Field>
-              <Field label="App & site percentages over">
-                <Segmented
-                  testId="set-appPercentScope"
-                  value={s.appPercentScope}
-                  options={[
-                    { value: 'work_hours', label: 'Work hours' },
-                    { value: 'all_day', label: 'All day' },
-                  ]}
-                  onChange={(v) => void set({ appPercentScope: v })}
-                />
-              </Field>
-            </Card>
+            {/* P121: no activity on a Mac, so no app colours and no Tracking card. */}
+            {!MAC && (
+              <Card title="Tracking">
+                <Field label="Sample the active window every">
+                  <NumberInput
+                    testId="set-sampleIntervalSec"
+                    value={s.sampleIntervalSec}
+                    min={1}
+                    unit="sec"
+                    onCommit={(v) => void set({ sampleIntervalSec: v })}
+                  />
+                </Field>
+                <Field label="App & site percentages over">
+                  <Segmented
+                    testId="set-appPercentScope"
+                    value={s.appPercentScope}
+                    options={[
+                      { value: 'work_hours', label: 'Work hours' },
+                      { value: 'all_day', label: 'All day' },
+                    ]}
+                    onChange={(v) => void set({ appPercentScope: v })}
+                  />
+                </Field>
+              </Card>
+            )}
             <Card title="System">
-              <Field label="Start Spyder when Windows starts" hint="takes effect in the installed app">
+              <Field label={MAC ? 'Start Spyder when you log in' : 'Start Spyder when Windows starts'} hint="takes effect in the installed app">
                 <Toggle
                   testId="set-autostart"
-                  label="Start with Windows"
+                  label={MAC ? 'Start when you log in' : 'Start with Windows'}
                   on={s.autostart}
                   onChange={(v) => void set({ autostart: v })}
                 />

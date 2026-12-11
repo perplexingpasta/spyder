@@ -9,7 +9,7 @@ import { EFFICIENCIES, TAG_LABEL, TAGS, type Efficiency, type EngineError, type 
 import type { EditResult, Ok } from '../../preload/api';
 import { AnswerInput, Btn, TagHint, useKeywordTag } from '../ui/controls';
 import { answerText, AppSwatch, appColor, blockColor, ownAnswer, TAG_COLOR, Timeline, useAppColors } from './Timeline';
-import { CAT_COLOR, CAT_LABEL, CategoryChip, Empty, StatCell, statIcon, StatStrip, Toggle, TopBar, useLoader } from './parts';
+import { CAT_COLOR, CAT_LABEL, CategoryChip, Empty, MAC, StatCell, statIcon, StatStrip, Toggle, TopBar, useLoader } from './parts';
 import { appTexts, dur, statTexts } from './stats';
 import { showEditResult } from './toast';
 
@@ -49,21 +49,26 @@ function TodayBody({ vm, reload }: { vm: DayVM; reload: () => Promise<void> }) {
           <Timeline
             s={s}
             nowMs={vm.date === vm.today ? vm.nowMs : -1}
-            apps={apps}
+            apps={apps && !MAC}
             selected={picked}
             onPick={(id) => setPicked((cur) => (cur === id ? null : id))}
           />
-          <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 px-[18px] text-[11px] text-muted">
-            <Toggle testId="app-track-toggle" label="App track" on={apps} onChange={setApps} />
-            App track
-          </label>
+          {/* P121: no app track and no Apps & sites in Mac mode: there's no activity. */}
+          {!MAC && (
+            <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 px-[18px] text-[11px] text-muted">
+              <Toggle testId="app-track-toggle" label="App track" on={apps} onChange={setApps} />
+              App track
+            </label>
+          )}
         </section>
 
-        <section>
-          <SectionHead title="Apps & sites" right={s.scope === 'work_hours' ? 'Work hours' : 'All day'} />
-          <CategoryBar totals={s.categoryTotals} />
-          <TopApps rows={s.apps} reload={reload} />
-        </section>
+        {!MAC && (
+          <section>
+            <SectionHead title="Apps & sites" right={s.scope === 'work_hours' ? 'Work hours' : 'All day'} />
+            <CategoryBar totals={s.categoryTotals} />
+            <TopApps rows={s.apps} reload={reload} />
+          </section>
+        )}
 
         {(s.flags.length > 0 || s.distractingSec > 0) && <Distractions vm={vm} t={t} />}
 

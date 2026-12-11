@@ -22,7 +22,7 @@ import {
 } from '../../core/trends';
 import { AppsList } from './Today';
 import { EfficiencyTrend, Trend } from './charts';
-import { CAT_COLOR, Card, StatCell, statIcon, StatStrip, TopBar, useLoader } from './parts';
+import { CAT_COLOR, Card, MAC, StatCell, statIcon, StatStrip, TopBar, useLoader } from './parts';
 import { dur, pct, rangeTexts } from './stats';
 
 export const STACK_COLOR: Record<keyof DayStacks, string> = {
@@ -67,13 +67,16 @@ export function Week({ date, onDate }: { date: string; onDate: (d: string) => vo
       <div className="flex-1 overflow-x-hidden overflow-y-auto p-6" data-testid="week">
         <RangeStats vm={vm} />
         <div className="mt-4 grid grid-cols-12 gap-4">
-          <Card title="Time by day" className="col-span-7">
+          {/* P121: no Apps & sites in Mac mode, so Time by day takes the full width. */}
+          <Card title="Time by day" className={MAC ? 'col-span-12' : 'col-span-7'}>
             <WeekBars days={vm.days} />
             <Legend />
           </Card>
-          <Card title="Apps & sites" right="Work hours" className="col-span-5">
-            <AppsList rows={top} reload={reload} compact />
-          </Card>
+          {!MAC && (
+            <Card title="Apps & sites" right="Work hours" className="col-span-5">
+              <AppsList rows={top} reload={reload} compact />
+            </Card>
+          )}
         </div>
         {anyRated(vm) && (
           <Card title="Efficiency" className="mt-4" right="by day">
@@ -98,10 +101,13 @@ export function Week({ date, onDate }: { date: string; onDate: (d: string) => vo
   );
 }
 
+/** P121: without activity, Neutral, Uncategorized and Distracting are always zero, so Mac mode leaves them out. */
+const MAC_LEGEND: (keyof DayStacks)[] = ['productive', 'break', 'away'];
+
 function Legend() {
   return (
-    <span className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12px] text-muted">
-      {STACK_KEYS.map((k) => (
+    <span data-testid="week-legend" className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12px] text-muted">
+      {(MAC ? MAC_LEGEND : STACK_KEYS).map((k) => (
         <span key={k} className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full" style={{ background: STACK_COLOR[k] }} />
           {STACK_LABEL[k]}

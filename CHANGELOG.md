@@ -7,6 +7,22 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-12: Mac mode hides activity, rules and the gadget on the pages (P121)
+
+**What**
+- In Mac mode the pages hide everything that needs activity or the gadget: the Rules page, Today's app track, Apps & sites and Distractions, Week's Apps & sites card (Time by day goes full width, and its legend shows only Productive, Break and Away), Review's `Distracting` cell, and in Settings the nudge rows, the gadget switch, Glass tint, App colours and the Tracking card.
+- In Mac mode, Settings names the login switch **Start Spyder when you log in**.
+- In Mac mode the export leaves out the `Activity` and `App-Site summary` sheets.
+- Windows looks and works exactly as before. `docs/behaviour/mac.md` lists every hidden part.
+
+**Why**
+Phase 2 of `docs/MAC-PLAN.md`: the Mac version records no activity, so these parts would always be empty there.
+
+**If you pull this**
+- `window.spyder.mac` is new (from the window argument `--spyder-mac`), and `src/renderer/dashboard/parts.tsx` exports `MAC` for the pages.
+- `buildSheets` and `exportRange` take an optional last argument `mac` (default `false`). New unit test `src/main/export.test.ts`.
+- `tests/e2e/mac.spec.ts` grows to 12 tests and saves `mac-today.png`, `mac-week.png`, `mac-review.png` and `mac-settings.png`.
+
 ## 2026-12-12: Mac mode in the main process (P121)
 
 **What**

@@ -10,6 +10,9 @@ import { addMonths, weekDates } from '../../core/trends';
 
 export type Period = 'day' | 'week' | 'month';
 
+/** P121: Mac mode. No activity and no gadget, so the pages hide what would always be empty. */
+export const MAC = window.spyder.mac;
+
 const stepDate = (date: string, unit: Period, n: number) =>
   unit === 'month' ? addMonths(date, n) : dateKey(addDays(dayStartFromKey(date), unit === 'week' ? 7 * n : n));
 

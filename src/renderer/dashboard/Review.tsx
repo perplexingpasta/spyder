@@ -8,7 +8,7 @@ import type { WorkoutDay, WorkoutField } from '../../core/workout';
 import { AnswerInput, Btn, inputCls, TagHint, useKeywordTag, WrapInput } from '../ui/controls';
 import { Timeline } from './Timeline';
 import { TimeSplit } from './TimeSplit';
-import { Card, TopBar, useLoader } from './parts';
+import { Card, MAC, TopBar, useLoader } from './parts';
 import { dur, effSub, pct } from './stats';
 import { showEditResult } from './toast';
 
@@ -71,7 +71,7 @@ function MiniStats({ s, eff }: { s: DaySummary; eff: boolean }) {
     // P75: the user's own rating, with the effective time under it (P108: only while efficiency is on).
     ...(eff ? [['Efficiency', pct(s.efficiency), effSub(s.ratedSec, s.effectiveSec)] as [string, string, string]] : []),
     ['Break', dur(s.breakSec)],
-    ['Distracting', dur(s.distractingSec)],
+    ...(MAC ? [] : [['Distracting', dur(s.distractingSec)] as [string, string]]), // P121: no activity on a Mac
   ];
   const tone = s.window === null ? undefined : s.goalMet ? 'text-green' : 'text-red';
   return (
@@ -82,7 +82,7 @@ function MiniStats({ s, eff }: { s: DaySummary; eff: boolean }) {
           {dur(s.productiveSec)}/{dur(s.goalSec)}
         </div>
       </div>
-      <div className={clsx('grid gap-x-3', eff ? 'grid-cols-5' : 'grid-cols-4')}>
+      <div className={clsx('grid gap-x-3', ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5'][items.length])}>
         {items.map(([k, v, sub]) => (
           <div key={k} className="min-w-0">
             <div className="section-label mb-1 truncate">{k}</div>

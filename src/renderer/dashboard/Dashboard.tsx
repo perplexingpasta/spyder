@@ -14,7 +14,7 @@ import { Visualizer } from './Visualizer';
 import { Week } from './Week';
 // P94: the sidebar mark is the app icon (P91), one source file.
 import appIcon from '../../../resources/icon.png';
-import { applyGlassTint, applyTagColors, TopBar, useLoader } from './parts';
+import { applyGlassTint, applyTagColors, MAC, TopBar, useLoader } from './parts';
 import { Toast } from './toast';
 
 const icon = (d: string) => (
@@ -36,10 +36,11 @@ const GROUPS: { title: string; items: { id: string; label: string }[] }[] = [
   { title: 'Day', items: [{ id: 'today', label: 'Today' }, { id: 'review', label: 'Review' }, { id: 'visualizer', label: 'Visualizer' }] },
   { title: 'Trends', items: [{ id: 'week', label: 'Week' }, { id: 'month', label: 'Month' }] },
   { title: 'Setup', items: [{ id: 'rules', label: 'Rules' }, { id: 'settings', label: 'Settings' }] },
-];
+].map((g) => ({ ...g, items: g.items.filter((i) => !(MAC && i.id === 'rules')) })); // P121: no rules without activity
 const LABELS: Record<string, string> = Object.fromEntries(GROUPS.flatMap((g) => g.items.map((i) => [i.id, i.label])));
 
-export function Dashboard({ page, date }: { page: string; date?: string }) {
+export function Dashboard({ page: route, date }: { page: string; date?: string }) {
+  const page = MAC && route === 'rules' ? 'today' : route; // P121
   // Pending review items for the sidebar badge (today).
   const [rv, reloadBadge] = useLoader(() => window.spyder.getReview(), page, true);
   useEffect(() => {

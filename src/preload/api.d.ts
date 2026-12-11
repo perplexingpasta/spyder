@@ -194,6 +194,8 @@ export interface SpyderApi {
   showWidget(): Promise<void>;
   openDashboard(route?: string): Promise<void>;
   resizePrompt(height: number): Promise<void>;
+  /** P121: Mac mode. The pages hide what needs activity or the gadget. */
+  mac: boolean;
   debug?: DebugApi;
 }
 

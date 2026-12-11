@@ -22,6 +22,7 @@ import { loadSettings, saveSettings } from './settings';
 import { BlockEditor } from './blockEdit';
 import { applyStyle, applyTheme } from './theme';
 import { log } from './log';
+import { MAC_MODE } from './platform';
 import { isAppUrl } from './paths';
 import { applyGadget, hideWidget, minimizeGadget, minimizeWidget, openDashboard, resizePrompt, showWidget } from './windows';
 import * as gadget from './gadget';
@@ -108,7 +109,7 @@ export function registerIpc(ctx: AppCtx, host: EngineHost, hooks: IpcHooks): voi
     }
     const p = parse(xlsxPath);
     const csvDir = (ctx.debug ? o.csvDir : undefined) ?? join(p.dir, `${p.name} (CSV)`);
-    await exportRange(ctx.db, { from: o.from, to: o.to, xlsxPath, csvDir }, ctx.clock.now(), ctx.settings);
+    await exportRange(ctx.db, { from: o.from, to: o.to, xlsxPath, csvDir }, ctx.clock.now(), ctx.settings, MAC_MODE);
     exported.add(xlsxPath);
     return { ok: true as const, xlsxPath, csvDir };
   });

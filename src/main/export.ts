@@ -59,7 +59,8 @@ const durCols = (label: string) => [
 ];
 const dur = (sec: number) => [minutes(sec), fmtHM(sec)];
 
-export function buildSheets(db: Db, from: string, to: string, nowMs: number, settings: Settings): Sheet[] {
+/** `mac`: the Mac version records no activity, so it leaves out the two activity sheets (P121). */
+export function buildSheets(db: Db, from: string, to: string, nowMs: number, settings: Settings, mac = false): Sheet[] {
   const d0 = dayStartFromKey(from);
   const d1 = addDays(dayStartFromKey(to), 1);
   const today = dateKey(nowMs);
@@ -336,7 +337,9 @@ export function buildSheets(db: Db, from: string, to: string, nowMs: number, set
       .map((w) => [w.date, w.bodyweight, w.distance]),
   };
 
-  return [sessionSheet, activitySheet, appSheet, dailySheet, awaySheet, reviewSheet, kpiSheet, workoutSheet];
+  return mac
+    ? [sessionSheet, dailySheet, awaySheet, reviewSheet, kpiSheet, workoutSheet]
+    : [sessionSheet, activitySheet, appSheet, dailySheet, awaySheet, reviewSheet, kpiSheet, workoutSheet];
 }
 
 // ---- writers ---------------------------------------------------------------------------
@@ -428,8 +431,9 @@ export async function exportRange(
   o: ExportOpts,
   nowMs: number,
   settings: Settings,
+  mac = false,
 ): Promise<string[]> {
-  const sheets = buildSheets(db, o.from, o.to, nowMs, settings);
+  const sheets = buildSheets(db, o.from, o.to, nowMs, settings, mac);
   const files: string[] = [];
   if (o.xlsxPath) {
     mkdirSync(dirname(o.xlsxPath), { recursive: true });

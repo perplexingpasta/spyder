@@ -13,7 +13,7 @@ This table is the only handover between chats. Update your phase's row before yo
 | Baseline | done 2026-12-11 | 246 | 26 spec files | `09cfab5` | Before any Mac work. |
 | Plan reviewed | done 2026-12-11 | 246 | 26 spec files | see `git log` | Checked against the code and the December 2026 docs. See **Facts checked**. |
 | 1. Mac mode in the main process | done 2026-12-12 | 253 | 27 spec files (`mac.spec.ts` 4 tests) | see `git log` | The user agreed to one change to an existing test: `smoke.spec.ts` "tray exists" now expects `Stop`, since Track from startup runs the loop at launch and C23 keeps the menu current. `widget.spec.ts` test 8 (`widgetOnTop`) already failed before phase 1, on this PC, and is untouched. |
-| 2. Mac mode on the pages | not started | | | | |
+| 2. Mac mode on the pages | done 2026-12-12 | 255 | 27 spec files (`mac.spec.ts` 12 tests) | see `git log` | Settings has no capture-unavailable banner today, so there was nothing to hide there. Month needed no change; the Visualizer's app legend and flags already hide themselves (asserted). `buildSheets` / `exportRange` take `mac` as an optional last argument, so `export.spec.ts` is untouched. Settings' Away after idle / Keep-working step row has no line under it in Mac mode, since it's the card's last row. The `mac-*` shots wait for the page fade-in to finish. |
 | 3. Real Mac windows, packaging and the build button | not started | | | | |
 | 4. The build on GitHub and the session on her Mac | not started | | | | Needs the user and her Mac. |
 

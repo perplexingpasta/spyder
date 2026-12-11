@@ -30,6 +30,8 @@ const webPreferences = () => ({
   sandbox: true,
   // The widget plays the ring and the prompt must update while unfocused.
   backgroundThrottling: false,
+  // P121: the pages learn Mac mode from this flag (preload → window.spyder.mac).
+  ...(MAC_MODE ? { additionalArguments: ['--spyder-mac'] } : {}),
 });
 
 function load(ctx: AppCtx, win: BrowserWindow, hash: string): void {

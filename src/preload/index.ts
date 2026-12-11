@@ -31,6 +31,7 @@ const api = {
   onWidget: on('widget'),
   onPrompt: on('prompt'),
   onGadget: on('gadget'),
+  mac: process.argv.includes('--spyder-mac'), // P121: Mac mode, passed by windows.ts
   debug:
     process.env.SPYDER_DEBUG === '1'
       ? Object.fromEntries(

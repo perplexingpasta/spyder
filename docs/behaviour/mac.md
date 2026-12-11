@@ -9,9 +9,22 @@ Spyder also runs on a Mac, from the same code, with **Mac mode** switched on (P1
 - **No gadget.** The "How I'll improve" gadget never shows, even with its setting on, and the tray menu has no `Show How I'll improve` (P121).
 - **No Windows app ID.** It's a Windows-only setting (P121).
 
+## What the pages leave out
+Everything here would always be empty without activity, or belongs to the gadget (P121).
+- **Sidebar:** no Rules page. Its address shows Today instead.
+- **Today:** no App track switch and no app track in the timeline, no Apps & sites section (with its category bar), no Distractions section and no note about activity outside work hours. The timeline's legend keeps its tag entries.
+- **Week:** no Apps & sites card, so Time by day takes the full width. Its legend shows only Productive, Break and Away.
+- **Month and Visualizer:** nothing to hide. Their activity parts (the Visualizer's app legend and distraction flags) already hide themselves when there's no activity.
+- **Review:** no `Distracting` cell in the stat row.
+- **Settings:** no Nudge after, Repeat nudge or Distraction reset; no How I'll improve gadget; no Glass tint (the saved tint still applies); no App colours (the tag colours stay); and no Tracking card. In System, the login switch reads **Start Spyder when you log in** (switch: **Start when you log in**) instead of naming Windows.
+- **Prompt:** To sort never shows, since it lists activity.
+- **Export:** no `Activity` and no `App-Site summary` sheets, in the workbook and the CSVs.
+- **Wording:** stays the same. With no distraction, productive time equals work time, so the goal, day score and streak work as on Windows.
+
 ## What's different
 - **The tray menu** (the menu bar icon on a Mac) is `Show widget`, `Open dashboard`, `Start` or `Stop`, `Restart`, `Quit`. On every platform, `Start` / `Stop` follows the loop as soon as it starts or stops, not only when the menu is right-clicked, because a Mac opens the menu on a plain click (P121).
 - **The error log's start line** names the platform, the chip and the OS version, plus `mac mode` (P121).
 
 ## Testing it on Windows
+- The pages learn Mac mode from the window's `--spyder-mac` argument, read by the preload as `window.spyder.mac` (P121).
 - `SPYDER_FAKE_MAC=1` together with `SPYDER_DEBUG=1` turns Mac mode on under Windows, for tests. Without `SPYDER_DEBUG=1` it does nothing, so an installed Windows app can never fall into Mac mode (P121).
