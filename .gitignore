@@ -9,3 +9,5 @@ tests/e2e/__shots__/
 *.db-shm
 resources/UrlHelper.exe
 test-results/
+build/icon.icns
+build/icon.iconset/

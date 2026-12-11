@@ -24,7 +24,7 @@ import { captureOn, MAC_MODE } from './platform';
 import { loadSettings } from './settings';
 import { applyTheme } from './theme';
 import { createTray } from './tray';
-import { applyGadget, createDashboard, createPrompt, createWidget, QUIET, showWidget } from './windows';
+import { applyGadget, createDashboard, createPrompt, createWidget, openDashboard, QUIET, showWidget } from './windows';
 
 // Must happen before whenReady (plan §3).
 app.setName('Spyder');
@@ -116,6 +116,14 @@ async function boot(): Promise<void> {
   app.on('window-all-closed', () => {
     // Stay alive in the tray; only Quit exits.
   });
+  // C2: on a real Mac a Dock click opens the dashboard. 'activate' also fires at launch, so it's ignored until start-up
+  // has finished plus 2 s: launching never opens the dashboard by itself.
+  let dockReady = false;
+  if (process.platform === 'darwin') {
+    app.on('activate', () => {
+      if (dockReady) openDashboard(ctx);
+    });
+  }
   const host = new EngineHost(ctx);
   let tracker: Tracker | null = null;
   app.on('will-quit', () => {
@@ -174,4 +182,7 @@ async function boot(): Promise<void> {
   addDebugHook('rememberAppPath', (exe: string, path: string) => rememberAppPath(ctx.db, exe, path));
   if (!registerHotkey(ctx)) log.warn(`hotkey ${ctx.settings.hotkey} is taken`);
   if (!Notification.isSupported()) log.warn('notifications not supported');
+  setTimeout(() => {
+    dockReady = true;
+  }, 2000);
 }

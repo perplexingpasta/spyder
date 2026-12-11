@@ -6,7 +6,7 @@ Most time trackers quietly log what you did. Spyder is stricter: you press **Sta
 
 No accounts, no cloud and no AI. Everything stays in a local SQLite file on your machine.
 
-**[Download the latest installer](https://github.com/perplexingpasta/spyder/releases/latest)** (Windows 10/11), or [build it from source](#getting-started).
+**[Download the latest installer](https://github.com/perplexingpasta/spyder/releases/latest)** (Windows 10/11), or [build it from source](#getting-started). On a Mac, see [Spyder on a Mac](#spyder-on-a-mac).
 
 ![The floating widget: time in the current block, productive time today and percent of the workday](docs/images/widget.png)
 
@@ -31,6 +31,26 @@ No accounts, no cloud and no AI. Everything stays in a local SQLite file on your
 - **End-of-day review.** When work hours end, you answer any blocks still not accounted for, see a chart of where the day went (work, break, gym, food, not accounted for, untracked), write *Today's wins* and *How I'll improve*, and record your own daily numbers (KPIs). Meeting your goal on consecutive workdays builds a streak.
 - **Export.** From Settings, any date range goes out to one `.xlsx` workbook plus matching CSVs.
 - **Look.** Light, dark or system theme, Segoe UI or Atkinson Hyperlegible Next, and a fixed colour for every app (pick your own from the timeline legend or Settings → App colours).
+
+## Spyder on a Mac
+
+There's a Mac version too. It's the same app, but it doesn't watch which apps or sites you use, so it has no app tracking, no Rules page and no "How I'll improve" gadget. The block loop, the prompts, the reports and the review all work as on Windows.
+
+It needs **macOS 13 (Ventura) or newer**. To check, open the Apple menu → About This Mac.
+
+**Install or update (the sure way).** Open Terminal (press Cmd+Space, type `Terminal`, press Return). Paste this line and press Return:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/perplexingpasta/spyder/main/scripts/install-mac.sh | bash
+```
+
+It says what it's doing at each step and opens Spyder at the end. Run the same line again later to update Spyder. Your data stays.
+
+**Or by hand.** Download [Spyder-mac.dmg](https://github.com/perplexingpasta/spyder/releases/download/mac-latest/Spyder-mac.dmg), open it, and drag Spyder into Applications. Open Spyder. When the Mac says it can't check the app, go to System Settings → Privacy & Security, scroll down, click **Open Anyway** and confirm with your password. Do this within an hour of the warning. If the Mac ever says the app "is damaged", use the Terminal line instead.
+
+**The first start.** A Spyder icon appears in the menu bar, and the bar shows at the top of the screen. Click the Dock icon to open the dashboard. macOS may say "Spyder added a login item": that's **Start Spyder when you log in**, which you can turn off in Settings.
+
+Your data is in `~/Library/Application Support/Spyder`, and the error log is in its `logs` folder.
 
 ## Privacy
 

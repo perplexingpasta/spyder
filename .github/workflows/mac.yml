@@ -1,0 +1,124 @@
+# The Mac version (P121, ADR-0014, docs/MAC-PLAN.md). Runs only when someone presses Actions → Build Mac app →
+# Run workflow. Builds one universal app on an Apple-chip Mac, tests the installed app there and on an Intel Mac,
+# then publishes it to the fixed `mac-latest` release, which is never marked Latest (C19, C20).
+name: Build Mac app
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: mac-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run check:docs
+      # The dev build on a Mac.
+      - run: npm run build
+      - run: npx playwright test tests/e2e/mac.spec.ts
+      # Makes the icon, builds and packages: release/Spyder-mac.dmg.
+      - run: npm run dist:mac
+      - name: The app has a valid ad-hoc signature
+        run: |
+          ls release
+          codesign --verify --deep --strict --verbose=2 release/mac-universal/Spyder.app
+      - name: The app runs on both chips
+        run: |
+          archs=$(lipo -archs release/mac-universal/Spyder.app/Contents/MacOS/Spyder)
+          echo "archs: $archs"
+          case " $archs " in *" x86_64 "*) ;; *) echo "no x86_64"; exit 1 ;; esac
+          case " $archs " in *" arm64 "*) ;; *) echo "no arm64"; exit 1 ;; esac
+      - name: Install with the install script
+        run: bash scripts/install-mac.sh
+        env:
+          SPYDER_DMG: release/Spyder-mac.dmg
+          SPYDER_NO_OPEN: '1'
+      - name: Test the installed app (Apple chip)
+        run: npx playwright test tests/e2e/mac.spec.ts
+        env:
+          SPYDER_EXE: /Applications/Spyder.app/Contents/MacOS/Spyder
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spyder-mac-dmg
+          path: release/Spyder-mac.dmg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: mac-build-debug
+          path: |
+            test-results/
+            tests/e2e/__shots__/
+            release/*.log
+          if-no-files-found: ignore
+
+  intel:
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: spyder-mac-dmg
+          path: release/
+      - name: Install with the install script
+        run: bash scripts/install-mac.sh
+        env:
+          SPYDER_DMG: release/Spyder-mac.dmg
+          SPYDER_NO_OPEN: '1'
+      - name: Test the installed app (Intel)
+        run: npx playwright test tests/e2e/mac.spec.ts
+        env:
+          SPYDER_EXE: /Applications/Spyder.app/Contents/MacOS/Spyder
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: mac-intel-debug
+          path: |
+            test-results/
+            tests/e2e/__shots__/
+          if-no-files-found: ignore
+
+  publish:
+    needs: [build, intel]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: spyder-mac-dmg
+      - name: Update the mac-latest release (never Latest, C19)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          NOTES="Spyder for Mac, built $(date -u +%Y-%m-%d) from ${GITHUB_SHA::7}. Install or update: see README → Spyder on a Mac."
+          if gh release view mac-latest >/dev/null 2>&1; then
+            gh release upload mac-latest Spyder-mac.dmg --clobber
+            gh release edit mac-latest --notes "$NOTES"
+          else
+            gh release create mac-latest Spyder-mac.dmg --target "$GITHUB_SHA" --latest=false \
+              --title "Spyder for Mac" --notes "$NOTES"
+          fi

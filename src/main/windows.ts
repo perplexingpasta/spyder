@@ -1,4 +1,4 @@
-import { BrowserWindow, screen } from 'electron';
+import { app, BrowserWindow, nativeTheme, screen } from 'electron';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,7 +6,7 @@ import { GADGET_DEFAULT, GADGET_MIN } from '../core/gadget';
 import { helperPath } from './capture/chromeUrl';
 import type { AppCtx } from './context';
 import { log } from './log';
-import { MAC_MODE } from './platform';
+import { MAC_MODE, solidBackground } from './platform';
 import { rendererUrl } from './paths';
 import { saveSettings } from './settings';
 import { applyStyleTo, titleBarOverlay } from './theme';
@@ -22,6 +22,12 @@ export const WIDGET_SIZE = { width: 528, height: 50 } as const;
 
 /** Prompt card is 420 wide plus an 8 px shadow margin each side (DESIGN.md §3). */
 export const PROMPT_WIDTH = 436;
+
+/** A real Mac (C11: never the fake switch, so faking Mac mode on Windows keeps Windows windows). */
+const DARWIN = process.platform === 'darwin';
+
+/** C5: no acrylic on a Mac, so a solid background in the page colour instead of the see-through one. */
+const macBackground = () => ({ backgroundColor: solidBackground(nativeTheme.shouldUseDarkColors) });
 
 const webPreferences = () => ({
   preload: join(__dirname, '../preload/index.js'),
@@ -81,6 +87,7 @@ export function createWidget(ctx: AppCtx): BrowserWindow {
     webPreferences: webPreferences(),
   });
   win.setAlwaysOnTop(true, 'floating');
+  if (DARWIN) win.setVisibleOnAllWorkspaces(true); // C21: on every desktop (Space)
   let t: NodeJS.Timeout | undefined;
   // 'move' (debounced) rather than 'moved': it also fires for programmatic moves.
   win.on('move', () => {
@@ -109,9 +116,9 @@ export function createPrompt(ctx: AppCtx): BrowserWindow {
     height: 220,
     show: false,
     frame: false,
-    // Glass: Windows 11 acrylic behind the card; Windows draws the rounded corners and the shadow.
-    backgroundColor: '#00000000',
-    backgroundMaterial: 'acrylic',
+    // Glass: Windows 11 acrylic behind the card; Windows draws the rounded corners and the shadow. A real Mac gets a
+    // solid background instead, and macOS draws the shadow and rounded corners (C5).
+    ...(DARWIN ? macBackground() : { backgroundColor: '#00000000', backgroundMaterial: 'acrylic' as const }),
     hasShadow: true,
     resizable: false,
     maximizable: false,
@@ -123,6 +130,7 @@ export function createPrompt(ctx: AppCtx): BrowserWindow {
     webPreferences: webPreferences(),
   });
   win.setAlwaysOnTop(true, 'floating');
+  if (DARWIN) win.setVisibleOnAllWorkspaces(true); // C21
   // Prompts never auto-dismiss (P22): closing only hides, and the engine shows it again if needed.
   win.on('close', (e) => {
     if (!ctx.quitting) e.preventDefault();
@@ -154,6 +162,7 @@ export function showPrompt(ctx: AppCtx): void {
   if (QUIET) return p.showInactive();
   p.show();
   p.setAlwaysOnTop(true, 'floating');
+  if (DARWIN) app.focus({ steal: true }); // C4: the Mac way to take her typing (P71's helper is Windows-only)
   p.focus();
   takeForeground(p);
 }
@@ -188,6 +197,14 @@ export function resizePrompt(ctx: AppCtx, height: number): void {
 }
 
 export function createDashboard(ctx: AppCtx, route = 'today'): BrowserWindow {
+  const glass = {
+    // Glass prototype: Windows 11 acrylic shows through wherever the page is transparent (the sidebar).
+    backgroundColor: '#00000000',
+    backgroundMaterial: 'acrylic',
+    // No title bar: the glass runs to the top; Windows still draws min/max/close over it.
+    titleBarStyle: 'hidden',
+    titleBarOverlay: titleBarOverlay(),
+  } as const;
   const win = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -195,12 +212,8 @@ export function createDashboard(ctx: AppCtx, route = 'today'): BrowserWindow {
     minHeight: 640,
     show: false,
     title: 'Spyder',
-    // Glass prototype: Windows 11 acrylic shows through wherever the page is transparent (the sidebar).
-    backgroundColor: '#00000000',
-    backgroundMaterial: 'acrylic',
-    // No title bar: the glass runs to the top; Windows still draws min/max/close over it.
-    titleBarStyle: 'hidden',
-    titleBarOverlay: titleBarOverlay(),
+    // A real Mac: the normal title bar and a solid background (C5).
+    ...(DARWIN ? macBackground() : glass),
     autoHideMenuBar: true,
     webPreferences: webPreferences(),
   });
@@ -229,7 +242,7 @@ export function hideWidget(ctx: AppCtx): void {
 export function minimizeWidget(ctx: AppCtx): void {
   const w = ctx.widget;
   if (!w || w.isDestroyed()) return;
-  if (!w.isAlwaysOnTop()) return hideWidget(ctx);
+  if (DARWIN || !w.isAlwaysOnTop()) return hideWidget(ctx); // C3: a Mac has no helper to drop it behind
   w.setAlwaysOnTop(false);
   w.blur(); // hands focus to the window below, so the app you were in stays in front
   sendToBack(w);

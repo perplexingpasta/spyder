@@ -25,6 +25,21 @@ Everything here would always be empty without activity, or belongs to the gadget
 - **The tray menu** (the menu bar icon on a Mac) is `Show widget`, `Open dashboard`, `Start` or `Stop`, `Restart`, `Quit`. On every platform, `Start` / `Stop` follows the loop as soon as it starts or stops, not only when the menu is right-clicked, because a Mac opens the menu on a plain click (P121).
 - **The error log's start line** names the platform, the chip and the OS version, plus `mac mode` (P121).
 
+## Windows on a real Mac
+These follow the real platform, never the fake switch, so faking Mac mode on Windows keeps Windows windows (P121).
+- **No glass.** The dashboard and the prompt have a solid background in the theme's page colour, and it follows the theme, including when macOS switches dark mode by itself. The dashboard has the normal Mac title bar. The prompt stays frameless; macOS draws its shadow and rounded corners (P121).
+- **The prompt takes your typing** the Mac way, by bringing Spyder to the front (P121).
+- **The bar's minimize hides it.** The menu bar icon → Show widget brings it back (P121).
+- **Every desktop.** The bar and the prompt show on every desktop (Space) (P121).
+- **The Dock.** Spyder has a Dock icon as well as the menu bar icon. Clicking the Dock icon opens the dashboard; launching Spyder doesn't (P121).
+- **Login item.** Start Spyder when you log in adds a login item, and the error log records whether macOS enabled it or wants approval (P121).
+- **Copy and paste** work in text fields through the Mac's standard Edit menu (P121).
+
+## Getting it
+- The **Build Mac app** workflow on GitHub builds one app for Intel and Apple-chip Macs, tests the installed app on both, then publishes it to the release `mac-latest`, which is never marked Latest. The download link `https://github.com/perplexingpasta/spyder/releases/download/mac-latest/Spyder-mac.dmg` always serves the newest build (P121).
+- `scripts/install-mac.sh` installs or updates it from one Terminal line (README → Spyder on a Mac). It needs macOS 13 or newer, and it never touches the data folder (P121).
+- The app has an ad-hoc signature, not a paid one, so a by-hand install needs Open Anyway once per version (P121).
+
 ## Testing it on Windows
 - The pages learn Mac mode from the window's `--spyder-mac` argument, read by the preload as `window.spyder.mac` (P121).
 - `SPYDER_FAKE_MAC=1` together with `SPYDER_DEBUG=1` turns Mac mode on under Windows, for tests. Without `SPYDER_DEBUG=1` it does nothing, so an installed Windows app can never fall into Mac mode (P121).

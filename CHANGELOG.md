@@ -7,6 +7,24 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-12: Mac packaging, install script and the Build Mac app workflow (P121)
+
+**What**
+- On a real Mac, the dashboard and the prompt get a solid background and the dashboard the normal title bar; the prompt takes typing the Mac way; the bar's minimize hides it; the bar and the prompt show on every desktop; a Dock click opens the dashboard.
+- New **Build Mac app** workflow (`.github/workflows/mac.yml`), run only from its button: builds one universal app, tests the installed app on an Apple-chip and an Intel Mac, then publishes it to the `mac-latest` release (never Latest).
+- New `scripts/install-mac.sh`: installs or updates Spyder on a Mac from one Terminal line. README → Spyder on a Mac.
+- Windows looks and works exactly as before. A failing login-item call is now logged instead of stopping start-up, on every platform.
+
+**Why**
+Phase 3 of `docs/MAC-PLAN.md`: what a real Mac needs, and the way to build and install the Mac version.
+
+**If you pull this**
+- New workflow `.github/workflows/mac.yml` (manual only); `ci.yml` is unchanged.
+- New npm script `dist:mac` (Mac only). New scripts `scripts/install-mac.sh` and `scripts/make-icns.sh`.
+- `electron-builder.yml`: the `UrlHelper.exe` entry moved under `win: extraResources:`; new `mac:` and `dmg:` sections.
+- `.gitignore`: `build/icon.icns` and `build/icon.iconset/`.
+- `src/main/platform.ts` exports `solidBackground`. `tests/e2e/mac.spec.ts` has a block that runs only on a Mac.
+
 ## 2026-12-12: Mac mode hides activity, rules and the gadget on the pages (P121)
 
 **What**

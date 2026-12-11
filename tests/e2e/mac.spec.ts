@@ -6,7 +6,8 @@ import ExcelJS from 'exceljs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { dateKey } from '../../src/core/schedule';
-import { launch, shot, type Launched } from './helpers';
+import { solidBackground } from '../../src/main/platform';
+import { INSTALLED_EXE, launch, shot, type Launched } from './helpers';
 
 let s: Launched;
 test.beforeAll(async () => {
@@ -165,4 +166,77 @@ test('the export has no Activity or App-Site summary sheet', async () => {
   expect(names).toContain('Sessions');
   expect(names).not.toContain('Activity');
   expect(names).not.toContain('App-Site summary');
+});
+
+// ---- phase 3: a real Mac's windows (C2–C5, C11). Skipped elsewhere; the Build Mac app workflow runs it. ------------
+
+test.describe('a real Mac', () => {
+  test.skip(process.platform !== 'darwin', 'real-Mac window code (C11)');
+
+  let m: Launched;
+  let launchedAt = 0;
+  test.beforeAll(async () => {
+    m = await launch({ scale: 1, env: { SPYDER_FAKE_MAC: '1' } });
+    launchedAt = Date.now();
+  });
+  test.afterAll(async () => {
+    await m?.close();
+  });
+
+  const win = (hash: string) =>
+    m.app.evaluate(({ BrowserWindow, nativeTheme }, h) => {
+      const w = BrowserWindow.getAllWindows().find((x) => x.webContents.getURL().includes(`#/${h}`));
+      return { visible: w?.isVisible() ?? null, bg: w?.getBackgroundColor().toLowerCase() ?? null, dark: nativeTheme.shouldUseDarkColors };
+    }, hash);
+  const errorLines = () =>
+    readFileSync(join(m.dataDir, 'logs', 'spyder.log'), 'utf8')
+      .split('\n')
+      .filter((l) => l.includes(' ERROR ')).length;
+
+  test('launching does not open the dashboard (C2)', async () => {
+    await m.widget.waitForTimeout(Math.max(0, launchedAt + 3000 - Date.now()));
+    expect((await win('dashboard')).visible).toBe(false);
+  });
+
+  test('the application menu keeps its Edit menu, so copy and paste work', async () => {
+    const edit = await m.app.evaluate(({ Menu }) => {
+      const items = Menu.getApplicationMenu()?.items ?? [];
+      const e = items.find((i) => (i.role ?? '').toLowerCase() === 'editmenu' || i.label === 'Edit');
+      return e?.submenu?.items.map((i) => (i.role ?? '').toLowerCase()) ?? null;
+    });
+    expect(edit).toContain('paste');
+  });
+
+  test('the dashboard and the prompt have a solid background in the page colour (C5)', async () => {
+    for (const h of ['dashboard', 'prompt']) {
+      const w = await win(h);
+      expect(w.bg, h).toBe(solidBackground(w.dark));
+    }
+  });
+
+  test('switching the theme repaints the dashboard and logs no error', async () => {
+    const before = errorLines();
+    for (const theme of ['light', 'dark'] as const) {
+      await m.dashboard.evaluate((t) => window.spyder.setSettings({ theme: t }), theme);
+      await expect.poll(async () => (await win('dashboard')).bg).toBe(solidBackground(theme === 'dark'));
+    }
+    expect(errorLines()).toBe(before);
+  });
+
+  test("the bar's minimize hides it, and Show widget brings it back (C3)", async () => {
+    await m.widget.evaluate(() => window.spyder.minimizeWidget());
+    await expect.poll(async () => (await win('widget')).visible).toBe(false);
+    await m.dashboard.evaluate(() => window.spyder.showWidget());
+    await expect.poll(async () => (await win('widget')).visible).toBe(true);
+  });
+
+  test('the installed app is packaged and its log names darwin and Mac mode', async () => {
+    test.skip(!INSTALLED_EXE, 'set SPYDER_EXE to the installed app');
+    expect(await m.app.evaluate(({ app }) => app.isPackaged)).toBe(true);
+    const start = readFileSync(join(m.dataDir, 'logs', 'spyder.log'), 'utf8')
+      .split('\n')
+      .find((l) => l.includes(' INFO started '))!;
+    expect(start).toContain('darwin');
+    expect(start).toContain('mac mode');
+  });
 });

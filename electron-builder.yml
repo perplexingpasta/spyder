@@ -1,4 +1,5 @@
 # Packaging (plan Phase 8). `npm run dist` → release/Spyder Setup <version>.exe
+# The Mac version (P121): `npm run dist:mac` on a Mac → release/Spyder-mac.dmg (docs/MAC-PLAN.md phase 3).
 appId: com.spyder.app
 productName: Spyder
 copyright: Copyright © 2026 Rishabh
@@ -11,8 +12,6 @@ files:
 asarUnpack:
   - '**/*.node'
 extraResources:
-  - from: resources/UrlHelper.exe
-    to: UrlHelper.exe
   - from: resources/icon.png
     to: icon.png
   - from: NOTICE
@@ -29,9 +28,25 @@ electronFuses:
 win:
   target: nsis
   icon: resources/icon.png
+  # Windows only (ADR-0008); it doesn't exist on the build Mac.
+  extraResources:
+    - from: resources/UrlHelper.exe
+      to: UrlHelper.exe
 nsis:
   oneClick: true
   perMachine: false
   runAfterFinish: true
   deleteAppDataOnUninstall: false
   include: build/installer.nsh
+mac:
+  target:
+    - target: dmg
+      arch: [universal]
+  icon: build/icon.icns # made by scripts/make-icns.sh (C14)
+  identity: '-' # ad-hoc signature (C15)
+  hardenedRuntime: false # with ad-hoc signing, hardened runtime stops the app launching (C15)
+  category: public.app-category.productivity
+  files:
+    - '!node_modules/@miniben90/**' # no activity capture on a Mac (D1); its native files would break the universal merge
+dmg:
+  artifactName: Spyder-mac.${ext}

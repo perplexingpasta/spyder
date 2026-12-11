@@ -13,3 +13,11 @@ export function captureOn(mac: boolean, env: Env): boolean {
 }
 
 export const MAC_MODE = macMode(process.platform, process.env);
+
+/**
+ * C5: a real Mac has no acrylic, so the dashboard and the prompt get a solid window background in the page colour.
+ * Must match `--color-bg` in src/renderer/styles.css (dark, then light); platform.test.ts checks it.
+ */
+export function solidBackground(dark: boolean): string {
+  return dark ? '#0e0e10' : '#ffffff';
+}
