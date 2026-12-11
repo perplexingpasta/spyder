@@ -10,13 +10,16 @@ P1 made Spyder Windows-only. A friend of the user wants Spyder's core on her Mac
 
 Mac mode is on when the app runs on macOS. A debug-only switch (`SPYDER_FAKE_MAC=1` with `SPYDER_DEBUG=1`) turns it on under Windows, so the Windows e2e suite tests the Mac version's features without a Mac. What only a real Mac can show (title bar, Dock, menu bar icon, packaging) is checked by a short e2e on a GitHub-hosted Mac and by one manual session.
 
-The Mac app is built on request by a GitHub Actions workflow on a hosted Mac. It's unsigned (ad-hoc signed only), universal (Intel and Apple chips) and published as the repo's latest GitHub Release, so one link always downloads the newest `Spyder-mac.dmg`.
+The Mac app is built on request by a GitHub Actions workflow on a hosted Mac. It's unsigned (ad-hoc signed only, with hardened runtime off) and universal (Intel and Apple chips). Before anything is published, the workflow installs the packaged app and runs the Mac e2e spec against it on an Apple-chip Mac and on an Intel Mac. It's published in one fixed GitHub Release, `mac-latest`, which is never marked "Latest", so the README's Windows download link keeps serving the Windows installer. One link always downloads the newest `Spyder-mac.dmg`, and a one-line Terminal install script (`scripts/install-mac.sh`) installs or updates it without the Gatekeeper warning a browser download gets.
+
+Electron 44 and newer need macOS 13 (Ventura), so the Mac version does too.
 
 ## Considered options
 - **A separate, trimmed copy for the Mac.** Rejected by the user: it drifts from the Windows app, and every fix would have to be made twice.
 - **Activity capture on the Mac too** (app names via `@miniben90/x-win`, which supports macOS). Rejected by the user: the friend wants time accountability only. It would also need the Mac's Screen Recording permission, Mac app lists in the default rules and a Mac answer to Chrome sites.
 - **Hiding more than the always-empty parts** (only the loop, prompt and Today). Rejected by the user: hiding pages that already work costs code, not saves it.
-- **Signing and notarizing** ($99 a year Apple developer account). Rejected by the user: one "Open Anyway" per version is acceptable for one friend. Automatic updates would need it, so there are none.
+- **Signing and notarizing** ($99 a year Apple developer account). Rejected by the user: some install friction per version is acceptable for one friend. Automatic updates would need it, so there are none.
+- **Marking each Mac build as the repo's "Latest" release.** Rejected by Claude on review: the README's Windows link (`releases/latest`) would then serve the Mac file.
 - **Building on the friend's Mac by hand.** Rejected by the user in favour of the workflow: nothing to install on her Mac.
 
 ## Consequences
@@ -24,4 +27,5 @@ The Mac app is built on request by a GitHub Actions workflow on a hosted Mac. It
 - Any new feature that reads activity must be hidden in Mac mode too, or it shows empty on the Mac. The Mac e2e spec (`tests/e2e/mac.spec.ts`) is where that's checked.
 - `@miniben90/x-win` and `UrlHelper.exe` are left out of the Mac package.
 - The friend's data lives only on her Mac (`~/Library/Application Support/Spyder`). Nothing is shared with the user's PC.
-- Each new Mac version means pressing the workflow's button; she then replaces the app by hand and allows it once in System Settings.
+- Each new Mac version means pressing the workflow's button. She then runs the same Terminal line again; her data stays.
+- Windows-only Electron calls (`setAppUserModelId`, `setTitleBarOverlay`, acrylic) must stay behind a Windows check, or the Mac app fails at start-up or on a theme change.

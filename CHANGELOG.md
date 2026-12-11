@@ -7,6 +7,21 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-12: the Mac plan, checked against the code and current docs (P121)
+
+**What**
+- Nothing changes in the app yet. `docs/MAC-PLAN.md` was checked line by line against the code and the December 2026 Electron, electron-builder, GitHub and macOS docs. Its new **Facts checked** table lists what it relies on.
+- Corrections: the Mac version needs **macOS 13 (Ventura)** or newer, not 12 (Electron 44+). The ad-hoc signed app needs hardened runtime off, or it won't launch.
+- The Mac app is no longer marked as the repo's "Latest" release, which would have sent the README's Windows download link to the Mac file. It lives in one fixed release, `mac-latest`.
+- New in the plan: a one-line Terminal install and update for her (no Gatekeeper warning); the workflow tests the installed app on an Apple-chip Mac and an Intel Mac before publishing; fixes for a stale Start / Stop in the Mac menu bar, a theme change that would throw on a Mac, see-through windows with no glass behind them, and the dashboard opening by itself at launch.
+- ADR-0014 updated to match.
+
+**Why**
+The user asked for a plan that works on her Mac out of the box. Checking it against the code found Mac problems that the first version would have shipped.
+
+**If you pull this**
+- Nothing special.
+
 ## 2026-12-11: plan for a Mac version (P121, ADR-0014 proposed)
 
 **What**
