@@ -18,7 +18,8 @@
     "seed": "tsx scripts/seed.ts",
     "build:helper": "powershell -ExecutionPolicy Bypass -File scripts/build-helper.ps1",
     "dist": "npm run build:helper && npm run build && electron-builder --win nsis",
-    "dist:mac": "bash scripts/make-icns.sh && npm run build && electron-builder --mac --publish never",
+    "mac:electron": "npm i --no-save electron@43.9.2",
+    "dist:mac": "npm run mac:electron && bash scripts/make-icns.sh && npm run build && electron-builder --mac --publish never",
     "install:local": "powershell -ExecutionPolicy Bypass -File scripts/install-local.ps1",
     "check:docs": "tsx scripts/check-docs.ts"
   },

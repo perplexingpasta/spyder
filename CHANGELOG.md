@@ -7,6 +7,20 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-12: the Mac version is built on Electron 43, for macOS 12 Monterey (P122)
+
+**What**
+- The Mac version now runs on **macOS 12 (Monterey)** or newer, instead of 13. It's built on Electron 43, the last Electron that supports Monterey. The install script and the README say macOS 12.
+- Windows doesn't change: it stays on the Electron in `package.json` (45).
+
+**Why**
+The friend's MacBook Air (2017) can't go past macOS 12.7.6, and Electron 44+ needs macOS 13. A full Windows run on Electron 43.9.2 passed first, so Spyder needs nothing newer.
+
+**If you pull this**
+- New npm script `mac:electron`: installs Electron 43.9.2 without saving it. `dist:mac` runs it first, so after `npm run dist:mac` on a Mac your `node_modules` has Electron 43 until the next `npm ci`.
+- The Build Mac app workflow runs it right after `npm ci` in both Mac jobs, and checks that the packaged app is the same Electron.
+- An Electron feature newer than 43 will fail the Mac workflow; keep the code working on both.
+
 ## 2026-12-12: the Mac install script checks the app before installing it (P121)
 
 **What**

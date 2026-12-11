@@ -1,6 +1,6 @@
 # Settings
 
-Up to date with: P121
+Up to date with: P122
 
 Every card and row of the Settings page, in order, with its key in `src/core/settings.ts`. There's one card per subject. The block length isn't here: it's beside Start in the sidebar (P59, P80).
 

@@ -13,9 +13,10 @@ if [ "$(uname -s)" != "Darwin" ]; then
   echo "This installs the Mac version of Spyder. Run it on a Mac." >&2
   exit 1
 fi
+# macOS 12 Monterey or newer: the Mac build is on Electron 43, the last to support it (P122).
 version=$(sw_vers -productVersion)
-if [ "${version%%.*}" -lt 13 ]; then
-  echo "Spyder needs macOS 13 (Ventura) or newer. This Mac has macOS $version, so nothing was installed." >&2
+if [ "${version%%.*}" -lt 12 ]; then
+  echo "Spyder needs macOS 12 (Monterey) or newer. This Mac has macOS $version, so nothing was installed." >&2
   exit 1
 fi
 

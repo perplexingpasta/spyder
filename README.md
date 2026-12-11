@@ -36,7 +36,7 @@ No accounts, no cloud and no AI. Everything stays in a local SQLite file on your
 
 There's a Mac version too. It's the same app, but it doesn't watch which apps or sites you use, so it has no app tracking, no Rules page and no "How I'll improve" gadget. The block loop, the prompts, the reports and the review all work as on Windows.
 
-It needs **macOS 13 (Ventura) or newer**. To check, open the Apple menu → About This Mac.
+It needs **macOS 12 (Monterey) or newer**. To check, open the Apple menu → About This Mac.
 
 **Install or update (the sure way).** Open Terminal (press Cmd+Space, type `Terminal`, press Return). Paste this line and press Return:
 

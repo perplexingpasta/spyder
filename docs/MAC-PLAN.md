@@ -2,7 +2,7 @@
 
 **Behaviour:** P121 (added in phase 1). **Architecture:** ADR-0014 (proposed now, accepted after phase 4). **Terms:** `CONTEXT.md` → Platforms → **Mac version**.
 
-A friend of the user wants Spyder's time accountability on her MacBook, which is about 5 years old. The Mac version is this same app with **Mac mode** switched on. Mac mode records no activity and leaves out everything that can't work on a Mac or would always be empty there. GitHub builds the Mac app on a hosted Mac when the user presses a button. The workflow tests the finished app on an Apple-chip Mac and on an Intel Mac, then publishes it at one download link that always serves the newest version.
+A friend of the user wants Spyder's time accountability on her MacBook Air (2017), which can't go past macOS 12.7.6 Monterey, so the Mac version is built on Electron 43 (P122). The Mac version is this same app with **Mac mode** switched on. Mac mode records no activity and leaves out everything that can't work on a Mac or would always be empty there. GitHub builds the Mac app on a hosted Mac when the user presses a button. The workflow tests the finished app on an Apple-chip Mac and on an Intel Mac, then publishes it at one download link that always serves the newest version.
 
 ## Progress
 
@@ -15,6 +15,7 @@ This table is the only handover between chats. Update your phase's row before yo
 | 1. Mac mode in the main process | done 2026-12-12 | 253 | 27 spec files (`mac.spec.ts` 4 tests) | see `git log` | The user agreed to one change to an existing test: `smoke.spec.ts` "tray exists" now expects `Stop`, since Track from startup runs the loop at launch and C23 keeps the menu current. `widget.spec.ts` test 8 (`widgetOnTop`) already failed before phase 1, on this PC, and is untouched. |
 | 2. Mac mode on the pages | done 2026-12-12 | 255 | 27 spec files (`mac.spec.ts` 12 tests) | see `git log` | Settings has no capture-unavailable banner today, so there was nothing to hide there. Month needed no change; the Visualizer's app legend and flags already hide themselves (asserted). `buildSheets` / `exportRange` take `mac` as an optional last argument, so `export.spec.ts` is untouched. Settings' Away after idle / Keep-working step row has no line under it in Mac mode, since it's the card's last row. The `mac-*` shots wait for the page fade-in to finish. |
 | 3. Real Mac windows, packaging and the build button | done 2026-12-12 | 257 | 27 spec files (`mac.spec.ts` 12 tests + 6 Mac-only, skipped on Windows) | see `git log` | Full e2e on Windows: 83 passed, 7 skipped (the 6 Mac-only tests and `installed.spec.ts`); `widget.spec.ts` test 8 passed this time. The Windows installer still builds and has `UrlHelper.exe`. Not run yet (needs a Mac): `make-icns.sh`, `install-mac.sh`, `dist:mac`, the Mac-only tests and the workflow. If `iconutil` refuses the partial icon set or the universal merge complains, that shows in phase 4. `applyAutostart` logs `login item:` on every call on a Mac (at start-up and when the switch changes), not only once. |
+| P122: the Mac build on Electron 43 | done 2026-12-12 | 261 | 27 spec files | see `git log` | Her Mac is a MacBook Air (2017) on macOS 12.7.6, the newest it can run. A full Windows run on Electron 43.9.2 first: type check, 83 passed, 7 skipped, and the log named Electron 43.9.2 with Node 24.23. Then `npm run mac:electron` (exact 43.9.2, not saved) in `dist:mac` and in both Mac jobs right after `npm ci`; a workflow step checks the packaged Electron matches; the install script accepts macOS 12. `platform.test.ts` guards all four. |
 | 4. The build on GitHub and the session on her Mac | not started | | | | Needs the user and her Mac. |
 
 **Rules for every phase:**
@@ -32,7 +33,7 @@ Each fact here was checked against the code or a current source, because the pla
 
 | Fact | Source | What the plan does about it |
 |---|---|---|
-| Electron 44 and newer need **macOS 13 (Ventura)**; Monterey support was dropped. Spyder uses Electron 45.4.1. | electronjs.org/blog/electron-44-0 | README, Manual check 1 and the risks say macOS 13 or newer. A Mac from about 2021 can run it. |
+| Electron 44 and newer need **macOS 13 (Ventura)**; Monterey support was dropped. Electron 43 is the last for macOS 12 Monterey and bundles Node 24, so `node:sqlite` works; its support ends about January 2027. Spyder uses Electron 45.4.1 on Windows. | electronjs.org/blog/electron-44-0; endoflife.date/electron; a full Windows run on 43.9.2 (2026-12-12) | P122: the Mac build installs Electron 43.9.2 (`npm run mac:electron`). README, Manual check 1 and the install script say macOS 12 or newer. |
 | `app.setAppUserModelId` is Windows-only. Spyder calls it at module load in `main.ts`, so on a Mac the app would fail before any window opens. | Electron `app` docs; `src/main/main.ts:33` | Phase 1 calls it only on `win32`. |
 | `win.setTitleBarOverlay` is Windows/Linux only. `applyTheme` calls it on the dashboard whenever the theme changes. | Electron `BrowserWindow` docs; `src/main/theme.ts:13` | Phase 3 calls it only on `win32`. On a Mac it sets a solid background colour instead. |
 | `backgroundMaterial` (acrylic) is Windows 11 only. The dashboard and prompt pages paint a *see-through* tint (`styles.css`, `body.dashboard, body.prompt`) over a `#00000000` window background. On a Mac nothing shows behind that tint, so the pages would look wrong. | Electron docs; `src/renderer/styles.css:146` | Phase 3 gives both windows a solid background in the theme's `--color-bg` (`#0e0e10` dark, `#ffffff` light) on a real Mac. |
@@ -288,17 +289,18 @@ npm run test:e2e
   - `on: workflow_dispatch` only. `concurrency: { group: mac-build, cancel-in-progress: false }`. Top-level `permissions: contents: read`.
   - **Job `build`** (`runs-on: macos-26`, `timeout-minutes: 40`):
     1. `actions/checkout@v5`, then `actions/setup-node@v5` with `node-version: 22` and `cache: npm`. These are the same versions as `ci.yml`.
-    2. `npm ci`
+    2. `npm ci`, then `npm run mac:electron` (Electron 43, P122).
     3. `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:docs`
     4. `npm run build`, then `npx playwright test tests/e2e/mac.spec.ts` (the dev build on a Mac).
     5. `npm run dist:mac` (makes the icon, builds and packages).
     6. `codesign --verify --deep --strict --verbose=2 release/mac-universal/Spyder.app`. Find the real folder name with `ls release`; electron-builder names it `mac-universal`.
+    6a. The packaged Electron (`CFBundleVersion` in `Spyder.app/Contents/Frameworks/Electron Framework.framework/Resources/Info.plist`) equals the installed one and starts with `43.` (P122).
     7. `lipo -archs release/mac-universal/Spyder.app/Contents/MacOS/Spyder` must print both `x86_64` and `arm64`. Fail the step otherwise.
     8. `SPYDER_DMG=release/Spyder-mac.dmg SPYDER_NO_OPEN=1 bash scripts/install-mac.sh`
     9. `SPYDER_EXE=/Applications/Spyder.app/Contents/MacOS/Spyder npx playwright test tests/e2e/mac.spec.ts` (the installed app on an Apple chip).
     10. `actions/upload-artifact@v4`: the `.dmg` as artifact `spyder-mac-dmg`.
     11. On failure (`if: failure()`), upload `test-results/`, `tests/e2e/__shots__/` and `release/*.log` as artifact `mac-build-debug`.
-  - **Job `intel`** (`needs: build`, `runs-on: macos-15-intel`, `timeout-minutes: 30`): checkout, setup-node, `npm ci`, download `spyder-mac-dmg` into `release/`, run the install script as in step 8, run the `SPYDER_EXE` spec as in step 9, and upload debug files on failure as `mac-intel-debug`.
+  - **Job `intel`** (`needs: build`, `runs-on: macos-15-intel`, `timeout-minutes: 30`): checkout, setup-node, `npm ci`, `npm run mac:electron`, download `spyder-mac-dmg` into `release/`, run the install script as in step 8, run the `SPYDER_EXE` spec as in step 9, and upload debug files on failure as `mac-intel-debug`.
   - **Job `publish`** (`needs: [build, intel]`, `runs-on: ubuntu-latest`, `permissions: contents: write`): download `spyder-mac-dmg`, then:
     ```sh
     NOTES="Spyder for Mac, built $(date -u +%Y-%m-%d) from ${GITHUB_SHA::7}. Install or update: see README → Spyder on a Mac."
@@ -313,7 +315,7 @@ npm run test:e2e
     with `GH_TOKEN: ${{ github.token }}` and `GH_REPO: ${{ github.repository }}`.
 - README, a short **Spyder on a Mac** section in plain words for her. Link to it from the top of the README, next to the Windows download link:
   - What it is: the Mac version, which has no activity, rules or gadget.
-  - Needs **macOS 13 (Ventura) or newer** (Apple menu → About This Mac).
+  - Needs **macOS 12 (Monterey) or newer** (Apple menu → About This Mac; P122).
   - **Install or update (the sure way):** open Terminal (Spotlight: Cmd+Space, type Terminal), paste the one line from C18 and press Return. It prints each step. Running it again later updates Spyder; her data stays.
   - **Or by hand:** download `Spyder-mac.dmg` from the C19 link, open it, and drag Spyder to Applications. Open Spyder. When the Mac says it can't check it, go to System Settings → Privacy & Security, scroll down, click **Open Anyway** and confirm with your password. Do this within an hour of the warning. If it ever says the app "is damaged", use the Terminal line instead.
   - First start: a Spyder icon appears in the menu bar and the bar shows at the top of the screen. macOS may say "Spyder added a login item"; that's Start Spyder when you log in, which can be turned off in Settings.
@@ -356,7 +358,7 @@ npm run build:helper && npx electron-builder --win nsis --publish never   # the 
 3. Check the release: `gh release view mac-latest --json isLatest,assets,body`. Expect `Spyder-mac.dmg`, `isLatest` false, and the notes naming the commit you pushed. Also confirm that `gh release view --json tagName` (the repo's Latest) is still the Windows release.
 4. Give the user the Manual checks below for one session with her Mac.
 5. Confirm from what comes back: her log file, and screenshots of Today and Settings.
-   - The start line shows `darwin`, `mac mode`, her chip (`arm64` or `x64`) and a macOS version of 13 or higher.
+   - The start line shows `darwin`, `mac mode`, her chip (`arm64` or `x64`) and a macOS version of 12 or higher, and `electron 43.`.
    - `login item:` is `enabled` or `requires-approval`; either is fine, so note which.
    - There are no `ERROR` lines.
    - There's no `hotkey … is taken` and no `notifications not supported`.
@@ -373,7 +375,7 @@ Commit: `docs: the Mac version passed on a real Mac; ADR-0014 accepted (P121)`.
 
 The user and she do these together. Everything else is checked by tests and logs.
 
-1. Apple menu → About This Mac: macOS **13 (Ventura) or newer**. Note the chip (Apple M… or Intel) and the version. If it's older, stop: see Risks.
+1. Apple menu → About This Mac: macOS **12 (Monterey) or newer** (P122). Note the chip (Apple M… or Intel) and the version. If it's older, stop: see Risks.
 2. Install with the README's sure way: Terminal, paste the one line, press Return. It ends with "Spyder is installed" and Spyder opens. Note any message macOS showed.
 3. The bar shows at the top of the screen. A Spyder icon is in the menu bar and in the Dock. The dashboard did **not** open by itself.
 4. Settings → Work hours → Override today: from now to 2 hours from now. In the sidebar, set the block length to 5 minutes and press Start. Click the menu bar icon: the menu says **Stop**.
@@ -402,7 +404,7 @@ The user and she do these together. Everything else is checked by tests and logs
 - Never push, never branch, never create a release, and never run a GitHub action yourself. Reading run logs or downloading artifacts with `gh` needs the user's yes.
 - Use `CONTEXT.md` terms in code, UI copy and commits: **Mac version**, never "Mac port" or "lite".
 - Any new feature that reads activity must also be hidden in Mac mode, with a line in `mac.md` and an assertion in `mac.spec.ts`.
-- Don't upgrade Electron or electron-builder major versions during this plan.
+- Don't upgrade Electron or electron-builder major versions during this plan. The Mac build stays on Electron 43 (P122) until the user decides otherwise.
 
 ## Out of scope
 
@@ -440,6 +442,9 @@ The user and she do these together. Everything else is checked by tests and logs
 | A prompt drags her to another desktop. | C21; Manual check 8. |
 | Unit tests assume Windows and fail on a Mac. | The workflow runs `npm test` on a Mac. If one fails only there, stop and ask the user before changing it (hard rule). |
 | Notifications or the hotkey don't work unsigned. | Her log (`notifications not supported`, `hotkey … is taken`); Manual check 7. The prompts are Spyder's own windows, so the loop works without notifications. |
-| Her Mac runs older than macOS 13 (Electron 44+ needs 13). | Manual check 1, and the install script refuses with a clear message. If so, stop and tell the user: Electron would have to be pinned at 43 or lower, which is a new decision. |
+| Her Mac runs older than macOS 12 (Electron 43 needs 12). | Manual check 1, and the install script refuses with a clear message. Her Mac is on 12.7.6, so this only matters for another Mac. |
+| Code uses an Electron feature newer than 43 and breaks only the Mac app (P122). | The Build Mac app workflow type-checks, runs `npm test` and `mac.spec.ts` on Electron 43, on both chips, before publishing. |
+| `dist:mac` packages a different Electron from the one the tests ran on. | `platform.test.ts` (P122); the workflow's packaged-Electron check. |
+| Electron 43 gets no more fixes (about January 2027). | Nothing automatic. Spyder makes no network requests and shows only its own pages, so the exposure is small. When she has macOS 13 or newer, remove `mac:electron` (P122). |
 | GitHub retires a runner label (`macos-26`, `macos-15-intel`). | The workflow fails at once with "no runner". Switch to the label GitHub's changelog names; `macos-15-intel` is supported until November 2027. |
 | Two builds run at once and race on the release. | `concurrency: mac-build` queues the second one. |

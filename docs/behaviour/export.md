@@ -1,6 +1,6 @@
 # Export
 
-Up to date with: P121
+Up to date with: P122
 
 - Settings → System → `Export…` opens the export dialog. It's the only place to export (P72).
 - **Range:** `Today`, `This week`, `This month`, `Last 30 days` or `Custom` (P41).

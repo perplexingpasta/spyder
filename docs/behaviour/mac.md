@@ -1,6 +1,6 @@
 # The Mac version
 
-Up to date with: P121
+Up to date with: P122
 
 Spyder also runs on a Mac, from the same code, with **Mac mode** switched on (P121, ADR-0014). Mac mode is on whenever Spyder runs on macOS. This page lists every way the Mac version differs; the other pages describe Windows. The full reasoning and the remaining steps are in `docs/MAC-PLAN.md`.
 
@@ -37,7 +37,8 @@ These follow the real platform, never the fake switch, so faking Mac mode on Win
 
 ## Getting it
 - The **Build Mac app** workflow on GitHub builds one app for Intel and Apple-chip Macs, tests the installed app on both, then publishes it to the release `mac-latest`, which is never marked Latest. The download link `https://github.com/perplexingpasta/spyder/releases/download/mac-latest/Spyder-mac.dmg` always serves the newest build (P121).
-- `scripts/install-mac.sh` installs or updates it from one Terminal line (README → Spyder on a Mac). It needs macOS 13 or newer, and it never touches the data folder. Before replacing the old app it checks the new one's signature is intact and is Spyder's (`com.spyder.app`), and changes nothing if not. The signature is ad-hoc, so this catches a damaged or altered app, not a swap by someone who controls the release (P121).
+- `scripts/install-mac.sh` installs or updates it from one Terminal line (README → Spyder on a Mac). It needs macOS 12 (Monterey) or newer, and it never touches the data folder. Before replacing the old app it checks the new one's signature is intact and is Spyder's (`com.spyder.app`), and changes nothing if not. The signature is ad-hoc, so this catches a damaged or altered app, not a swap by someone who controls the release (P121).
+- **Electron 43.** The Mac version is built on Electron 43, the last that runs on macOS 12, since her MacBook Air (2017) can't go past Monterey. Windows stays on the newer Electron in `package.json`. The workflow checks that the packaged app is the Electron its tests ran on (P122).
 - The app has an ad-hoc signature, not a paid one, so a by-hand install needs Open Anyway once per version (P121).
 
 ## Testing it on Windows

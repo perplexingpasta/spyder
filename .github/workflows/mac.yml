@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Electron 43, the last to support macOS 12 Monterey, for the Mac only; Windows stays on package.json's (P122).
+      - run: npm run mac:electron
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
@@ -37,6 +39,13 @@ jobs:
         run: |
           ls release
           codesign --verify --deep --strict --verbose=2 release/mac-universal/Spyder.app
+      - name: The app is built on the Electron the tests ran on (P122)
+        run: |
+          want=$(node -p "require('./node_modules/electron/package.json').version")
+          got=$(plutil -extract CFBundleVersion raw "release/mac-universal/Spyder.app/Contents/Frameworks/Electron Framework.framework/Resources/Info.plist")
+          echo "installed electron $want, packaged electron $got"
+          [ "$want" = "$got" ]
+          case "$got" in 43.*) ;; *) echo "not Electron 43"; exit 1 ;; esac
       - name: The app runs on both chips
         run: |
           archs=$(lipo -archs release/mac-universal/Spyder.app/Contents/MacOS/Spyder)
@@ -78,6 +87,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Electron 43, the last to support macOS 12 Monterey, for the Mac only; Windows stays on package.json's (P122).
+      - run: npm run mac:electron
       - uses: actions/download-artifact@v4
         with:
           name: spyder-mac-dmg

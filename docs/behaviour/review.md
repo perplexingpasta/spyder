@@ -1,6 +1,6 @@
 # Review
 
-Up to date with: P121
+Up to date with: P122
 
 The end-of-day page. It opens by itself at the end of work hours, and on the first start of a new day with Track from startup (P62, P76). The top bar's date arrows reach any past day (P52).
 

@@ -1,6 +1,6 @@
 # The bar
 
-Up to date with: P121
+Up to date with: P122
 
 The bar is Spyder's only widget (P50): a small always-on-top strip on the desktop. Sizes, colours and type are in `design/DESIGN.md` §2.
 
