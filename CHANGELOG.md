@@ -7,6 +7,19 @@ changed default, a migration, a new setting or a test-helper change. The full re
 
 Add an entry in the same commit as the change (see AGENTS.md → Commits).
 
+## 2026-12-11: plan for a Mac version (P121, ADR-0014 proposed)
+
+**What**
+- Nothing changes in the app yet. `docs/MAC-PLAN.md` plans a **Mac version**: the same app with activity capture, rules, the nudge and the gadget left out, built on request by a GitHub workflow and downloaded from one always-newest link.
+- The glossary has a new term, **Mac version** (`CONTEXT.md` → Platforms).
+- ADR-0014 (proposed) records why it's the same code with Mac mode switched on, not a separate copy.
+
+**Why**
+A friend of the user wants Spyder's time accountability on her MacBook. The decisions come from a grilling session on 2026-12-11.
+
+**If you pull this**
+- Nothing special. P121 is added in the plan's phase 1, together with its code; `CONTEXT.md` already refers to it.
+
 ## 2026-12-10: Restart in the tray (P119); dev runs have their own app ID (P120)
 
 **What**

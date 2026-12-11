@@ -1,6 +1,6 @@
 # Spyder
 
-A personal Windows app that holds its user accountable for how they spend their working time. It does this by making every minute of work hours belong to a block the user has accounted for.
+A personal Windows app, with a simpler Mac version, that holds its user accountable for how they spend their working time. It does this by making every minute of work hours belong to a block the user has accounted for.
 
 ## Language
 
@@ -227,3 +227,9 @@ _Avoid_: app window, main screen
 **Backup**:
 A copy of Spyder's data that it saves by itself, once a day and before a database update, in the data folder's `backups` folder (P112).
 _Avoid_: snapshot, export (an export is the user's own spreadsheet)
+
+### Platforms
+
+**Mac version**:
+Spyder on a Mac. It keeps the loop, blocks, prompts, the bar, the dashboard and the review, but records no activity, so it has no rules, To sort, nudge or app charts, and no gadget. With no distraction, all its work time is productive time (P121).
+_Avoid_: Mac port, lite version, Mac edition
